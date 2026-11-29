@@ -6,10 +6,10 @@
 //   quand Android le réveille (Periodic Background Sync) et affiche ceux qui sont arrivés ;
 // - la vérification « nouvelle version ? » (?maj=…) : toujours le réseau, jamais le cache ;
 // - tout le reste (base Firebase, connexion…) passe sans être touché.
-const VERSION = 'adeux-v12';
+const VERSION = 'adeux-v13';
 const BIBLE_CACHE = 'adeux-bible-lsg-1910';
 const NOTIF_CACHE = 'adeux-notif';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'fonts/gambetta-400.woff2', 'fonts/gambetta-400-italic.woff2', 'fonts/gambetta-500.woff2', 'fonts/gambetta-600.woff2', 'fonts/satoshi-400.woff2', 'fonts/satoshi-500.woff2', 'fonts/satoshi-700.woff2'];
 const LIBS = [/^https:\/\/www\.gstatic\.com\/firebasejs\/\d+\.\d+\.\d+\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/qrcode-generator\//];
 
 self.addEventListener('install', e => {
