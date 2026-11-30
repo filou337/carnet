@@ -916,6 +916,34 @@ body{font-family:var(--sans);font-size:14.5px;line-height:1.6;background:var(--b
 @keyframes plCroixOnde{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(3.2)}}
 @media(prefers-reduced-motion:reduce){.pl-joue .pl-fenetre,.pl-joue .pl-tisse,.pl-joue .pl-croix-onde{animation:none!important}}
 
+
+/* Enseignement des études (Notre foi) */
+.foi-cours{margin:0 0 22px;border:1px solid var(--line);border-radius:18px;background:var(--paper);overflow:hidden}
+.foi-cours>summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:16px clamp(16px,3vw,26px);position:relative}
+.foi-cours>summary::-webkit-details-marker{display:none}
+.foi-cours>summary:after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.foi-cours[open]>summary:after{transform:translateY(-30%) rotate(225deg)}
+.foi-cours>summary b{font:500 22px/1.2 var(--serif)}.foi-cours>summary small{color:var(--muted);font-size:12px}
+.fc-body{padding:2px clamp(16px,3vw,30px) 26px;font-size:15.5px;line-height:1.78;color:var(--ink)}
+.fc-body h3{font:500 21px/1.25 var(--serif);margin:30px 0 10px;color:var(--brand-strong)}
+.fc-body p{margin:0 0 14px}.fc-wait{color:var(--muted);font-style:italic}
+.fc-verse{margin:18px 0;padding:13px 18px;border-left:3px solid var(--brand);background:var(--brand-pale);border-radius:0 14px 14px 0;font:italic 16.5px/1.65 var(--serif);color:var(--ink)}
+.fc-verse sup{font:700 9px var(--sans);color:var(--brand);margin-right:3px;font-style:normal}
+.fc-verse cite{display:block;margin-top:7px;font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-strong);font-style:normal}
+.fc-mot{display:flex;gap:18px;align-items:flex-start;margin:18px 0;padding:14px 18px;border:1px dashed var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.fc-mot>div{flex:none;min-width:120px}.fc-mot-w{display:block;font:italic 21px/1.2 var(--serif);color:var(--brand-strong)}
+.fc-mot small{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.fc-mot p{margin:0;font-size:14.5px;line-height:1.65}
+.fc-note{margin:18px 0;padding:14px 18px;border-radius:14px;background:var(--sage-pale);font-size:14.5px}.fc-note b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:4px}.fc-note p{margin:0}
+.fc-vivre{margin:26px 0 0;padding:18px 20px;border-radius:16px;background:var(--brand-pale)}.fc-vivre b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-strong);margin-bottom:8px}.fc-vivre ul{margin:0;padding-left:20px}.fc-vivre li{margin:6px 0}
+.fc-schema{margin:24px 0;padding:16px 10px 12px;border-radius:16px;background:var(--bg)}.fc-schema svg{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+.fc-schema figcaption{margin:10px 8px 0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--muted);font-style:italic}
+.fc-priere{margin:0 0 22px;padding:22px clamp(18px,3vw,28px);border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--brand-pale),var(--paper) 75%)}
+.fc-priere p{margin:8px 0 0;font:italic 17px/1.7 var(--serif);color:var(--ink)}
+@media(max-width:620px){.fc-mot{flex-direction:column;gap:6px}.fc-body{font-size:15px}}
+/* Schémas : couleurs tirées du thème, lisibles en mode nuit */
+.sc-t{font:700 13px var(--sans);fill:var(--ink)}.sc-s{font:12px var(--sans);fill:var(--muted)}.sc-i{font:italic 15px var(--serif);fill:var(--ink)}.sc-w{fill:#fff}.sc-c{text-anchor:middle}
+.sc-ln{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sc-lb{fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sc-lg{fill:none;stroke:var(--sage);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sc-lo{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sc-b{fill:var(--brand)}.sc-bp{fill:var(--brand-pale)}.sc-g{fill:var(--sage)}.sc-gp{fill:var(--sage-pale)}.sc-o{fill:var(--gold)}.sc-card{fill:var(--paper);stroke:var(--line);stroke-width:1.2}.sc-ink{fill:var(--ink)}.sc-dash{stroke-dasharray:4 5}.sc-barre{text-decoration:line-through;opacity:.8}
 /* Pictogrammes au trait, posés sur une double ligne de sol */
 .picto{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .co-part-num.co-picto{border:0;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);padding:5px}
@@ -1553,10 +1581,325 @@ function renderFoiPath(p){
 }
 function renderFoiSession(p,i){
  const s=p.s[i],k=p.id+'.'+i,done=!!state.foi.done[k],n=p.s.length;
- return `<button type="button" class="text-link foi-back" data-foi-back="path">← ${esc(p.title)}</button><article class="card foi-study"><span class="eyebrow">${esc(p.title)} · étude ${i+1} / ${n}</span><h2>${esc(s.t)}</h2><div class="foi-ref"><b>${esc(foiRef(s))}</b> · Louis Segond 1910 <button type="button" class="text-link" data-foi-read>Ouvrir dans la Bible →</button></div><div class="foi-text" id="foiText" data-b="${s.b}" data-c="${s.c}" data-v1="${s.v1}" data-v2="${s.v2}">Chargement du texte…</div><div class="foi-qs">${s.q.map((q,j)=>`<div class="foi-q"><span class="foi-q-label">${foiQLabels[j]||'Question'}</span><p>${esc(q)}</p></div>`).join('')}</div><label class="co-note-label foi-note-label" for="foiNote">Ce que nous retenons</label><textarea id="foiNote" data-foi-note="${k}" rows="4" maxlength="4000" placeholder="Nos réponses, ce qui nous a touchés, une décision…">${esc(state.foi.notes[k]||'')}</textarea><label class="check-line foi-done"><input type="checkbox" data-foi-done="${k}" ${done?'checked':''}><span>Étudié ensemble</span></label><div class="foi-steps"><button type="button" class="btn secondary" data-foi-step="-1" ${i===0?'disabled':''}>← Précédent</button><button type="button" class="btn${done?'':' secondary'}" data-foi-step="1" ${i===n-1?'disabled':''}>Suivant →</button></div></article>`;
+ return `<button type="button" class="text-link foi-back" data-foi-back="path">← ${esc(p.title)}</button><article class="card foi-study"><span class="eyebrow">${esc(p.title)} · étude ${i+1} / ${n}</span><h2>${esc(s.t)}</h2><div class="foi-ref"><b>${esc(foiRef(s))}</b> · Louis Segond 1910 <button type="button" class="text-link" data-foi-read>Ouvrir dans la Bible →</button></div><div class="foi-text" id="foiText" data-b="${s.b}" data-c="${s.c}" data-v1="${s.v1}" data-v2="${s.v2}">Chargement du texte…</div>${p.custom?'':`<details class="foi-cours" id="foiCours" data-p="${esc(p.id)}" data-i="${i}" open><summary><span class="eyebrow">L’enseignement</span><b>Méditons ce passage</b><small id="foiCoursTime"></small></summary><div class="fc-body" id="foiCoursBody"><p class="fc-wait">Chargement de l’enseignement…</p></div></details>`}<div class="foi-qs">${s.q.map((q,j)=>`<div class="foi-q"><span class="foi-q-label">${foiQLabels[j]||'Question'}</span><p>${esc(q)}</p></div>`).join('')}</div><div id="foiPriere"></div><label class="co-note-label foi-note-label" for="foiNote">Ce que nous retenons</label><textarea id="foiNote" data-foi-note="${k}" rows="4" maxlength="4000" placeholder="Nos réponses, ce qui nous a touchés, une décision…">${esc(state.foi.notes[k]||'')}</textarea><label class="check-line foi-done"><input type="checkbox" data-foi-done="${k}" ${done?'checked':''}><span>Étudié ensemble</span></label><div class="foi-steps"><button type="button" class="btn secondary" data-foi-step="-1" ${i===0?'disabled':''}>← Précédent</button><button type="button" class="btn${done?'':' secondary'}" data-foi-step="1" ${i===n-1?'disabled':''}>Suivant →</button></div></article>`;
+}
+
+//<schemas>
+// ─── Schémas des enseignements (SVG, couleurs du thème) ───
+const scSvg=(h,body,label)=>`<svg viewBox="0 0 600 ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const scT=(x,y,t,c='sc-t',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`;
+const scR=(x,y,w,h,c='sc-card',r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const scC=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const scA=(x1,y1,x2,y2,c='sc-ln')=>{const a=Math.atan2(y2-y1,x2-x1),h=7,p=(d)=>`${(x2-h*Math.cos(a+d)).toFixed(1)},${(y2-h*Math.sin(a+d)).toFixed(1)}`;return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(.5)}L${x2} ${y2}L${p(-.5)}" class="${c}"/>`};
+const scHeart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-6-1-13 2-10 9-8 13-3 16 0 19 3 16 8 13 10 9 13 2 6-1 0 6Z" class="${c}"/>`;
+const scList=(x,y,items,c='sc-s',a='start',lh=19)=>items.map((t,i)=>scT(x,y+i*lh,t,c,a)).join('');
+const FOI_SCHEMAS={
+ // Genèse 2:24
+ 'trois-verbes':()=>scSvg(190,
+  [[20,'Quitter','changer de priorité','sc-bp','sc-lb'],[215,'S’attacher','se choisir chaque jour','sc-gp','sc-lg'],[410,'Une seule chair','devenir un, peu à peu','sc-bp','sc-lb']].map(([x,t,s,f,l],i)=>
+   scR(x,20,170,150,f,20)+
+   (i===0?`<path d="M${x+78} 94H${x+58}V48h40v14M${x+98} 82v12h-8" class="${l}"/><path d="M${x+80} 72h34m-8-7 8 7-8 7" class="${l}"/>`:
+    i===1?`<circle cx="${x+73}" cy="70" r="17" class="${l}"/><circle cx="${x+97}" cy="70" r="17" class="${l}"/>`:
+    scHeart(x+85,50,2,'sc-b'))+
+   scT(x+85,124,t,'sc-t sc-c')+scT(x+85,146,s,'sc-s sc-c')).join('')+
+  scA(192,95,212,95)+scA(387,95,407,95),'Quitter, s’attacher, devenir une seule chair'),
+ // Le triangle : Dieu, lui, elle
+ 'triangle':()=>scSvg(310,
+  `<path d="M300 40L80 262H520Z" class="sc-ln sc-dash"/>`+
+  `<path d="M190 151H410" class="sc-lo"/><path d="M245 96H355" class="sc-lo"/>`+
+  scC(300,40,26,'sc-o')+scT(300,45,'Dieu','sc-t sc-w sc-c')+
+  scC(80,262,26,'sc-b')+scT(80,267,'Lui','sc-t sc-w sc-c')+
+  scC(520,262,26,'sc-g')+scT(520,267,'Elle','sc-t sc-w sc-c')+
+  scC(190,151,8,'sc-b')+scC(410,151,8,'sc-g')+scC(245,96,7,'sc-b')+scC(355,96,7,'sc-g')+
+  scA(135,215,170,175,'sc-lb')+scA(465,215,430,175,'sc-lg')+
+  scT(300,300,'loin de Dieu : loin l’un de l’autre','sc-s sc-c')+scT(300,143,'plus près','sc-s sc-c')+scT(300,88,'tout près','sc-s sc-c'),
+  'Plus chacun se rapproche de Dieu, plus le couple se rapproche'),
+ // Éphésiens 5 : le miroir
+ 'eph5':()=>scSvg(300,
+  scR(150,10,300,30,'sc-gp',15)+scT(300,30,'v. 21 : soumis les uns aux autres, par crainte de Christ','sc-s sc-c')+
+  scR(30,60,150,56,'sc-o',16)+scT(105,93,'Christ','sc-t sc-w sc-c')+scR(420,60,150,56,'sc-card',16)+scT(495,93,'L’Église','sc-t sc-c')+
+  scA(190,76,410,76,'sc-lo')+scT(300,68,'se livre · fait grandir · prend soin','sc-s sc-c')+
+  scA(410,102,190,102,'sc-ln')+scT(300,121,'confiance · respect','sc-s sc-c')+
+  `<path d="M40 150H560" class="sc-ln sc-dash"/>`+scR(255,138,90,24,'sc-card',12)+scT(300,155,'reflète','sc-s sc-c')+
+  scR(30,186,150,56,'sc-b',16)+scT(105,219,'Le mari','sc-t sc-w sc-c')+scR(420,186,150,56,'sc-g',16)+scT(495,219,'La femme','sc-t sc-w sc-c')+
+  scA(190,202,410,202,'sc-lb')+scT(300,194,'aime comme Christ','sc-s sc-c')+
+  scA(410,228,190,228,'sc-lg')+scT(300,247,'respecte, comme au Seigneur','sc-s sc-c')+
+  scT(300,285,'v. 32 : « Ce mystère est grand ; je dis cela par rapport à Christ et à l’Église. »','sc-i sc-c'),
+  'Le couple reflète l’amour entre Christ et l’Église'),
+ // 1 Corinthiens 13:4-7
+ 'amour-portrait':()=>scSvg(330,
+  scHeart(300,14,2.2,'sc-b')+
+  scR(20,70,270,248,'sc-gp',18)+scT(155,100,'Ce que l’amour fait','sc-t sc-c')+
+  scList(48,130,['est patient','est plein de bonté','se réjouit de la vérité','excuse tout','croit tout','espère tout','supporte tout'].map(t=>'✓  '+t),'sc-s','start',25)+
+  scR(310,70,270,248,'sc-bp',18)+scT(445,100,'Ce qu’il refuse de faire','sc-t sc-c')+
+  scList(338,130,['être envieux','se vanter','s’enfler d’orgueil','agir malhonnêtement','chercher son intérêt','s’irriter','tenir le compte du mal','se réjouir de l’injustice'].map(t=>'✕  '+t),'sc-s','start',23),
+  'Le portrait de l’amour en 1 Corinthiens 13'),
+ // Colossiens 3 : la garde-robe
+ 'garde-robe':()=>{const tun=(x,c)=>`<path d="M${x-40} 62l22-16h36l22 16-12 20-10-6v62h-36V76l-10 6Z" class="${c}"/>`+`<path d="M${x} 40v-8a6 6 0 1 1 6-6M${x-34} 46h68" class="sc-ln"/>`;
+  return scSvg(330,
+  tun(150,'sc-ln sc-dash')+scT(150,172,'On se dépouille','sc-t sc-c')+
+  scList(150,196,['de la colère','de l’animosité','de la méchanceté','de la calomnie','des paroles déshonnêtes','du mensonge'],'sc-s sc-c sc-barre','middle',19)+
+  
+  scA(255,110,345,110,'sc-ln')+
+  tun(450,'sc-lg')+scR(412,104,76,10,'sc-b',3)+scT(450,172,'On se revêt','sc-t sc-c')+
+  scList(450,196,['de miséricorde','de bonté','d’humilité','de douceur','de patience'],'sc-s sc-c','middle',19)+
+  scR(320,296,260,28,'sc-b',14)+scT(450,315,'la ceinture : la charité, par-dessus tout','sc-t sc-w sc-c'),
+  'Se dépouiller du vieil homme, se revêtir de l’homme nouveau')},
+ // 1 Pierre 3:7 : vertical et horizontal
+ 'croix':()=>scSvg(300,
+  `<path d="M300 30V215M120 150H480" class="sc-lo" style="stroke-width:14;opacity:.28"/>`+
+  scC(300,30,24,'sc-o')+scT(300,35,'Dieu','sc-t sc-w sc-c')+
+  scC(120,150,24,'sc-b')+scT(120,155,'Lui','sc-t sc-w sc-c')+scC(480,150,24,'sc-g')+scT(480,155,'Elle','sc-t sc-w sc-c')+
+  scHeart(300,134,1.6,'sc-b')+
+  scT(316,90,'la prière','sc-s','start')+scT(316,108,'« rien qui fasse obstacle »','sc-s','start')+
+  scT(210,185,'le pardon','sc-s sc-c')+scT(390,185,'l’honneur','sc-s sc-c')+
+  scT(300,250,'cohéritiers de la grâce de la vie','sc-t sc-c')+scT(300,274,'Matthieu 5:23-24 : d’abord se réconcilier, puis prier','sc-s sc-c'),
+  'La relation avec Dieu et la relation de couple se tiennent'),
+ // Ruth 1 : Bethléhem et Moab
+ 'ruth-carte':()=>scSvg(270,
+  
+  `<path d="M300 92c-22 6-26 40-22 76s4 70 22 80c18-10 26-44 22-80s0-70-22-76Z" class="sc-gp"/>`+scT(300,175,'mer','sc-s sc-c')+scT(300,191,'Morte','sc-s sc-c')+
+  scR(30,40,200,210,'sc-bp',22)+scT(130,70,'JUDA','sc-s sc-c')+scR(370,40,200,210,'sc-card',22)+scT(470,70,'MOAB','sc-s sc-c')+
+  `<path d="M130 150c0-14 20-14 20 0 0 12-10 22-10 22s-10-10-10-22Z" transform="translate(-10 -10)" class="sc-b"/>`+scT(130,190,'Bethléhem','sc-t sc-c')+scT(130,208,'« maison du pain »','sc-s sc-c')+
+  `<path d="M470 150c0-14 20-14 20 0 0 12-10 22-10 22s-10-10-10-22Z" transform="translate(-10 -10)" class="sc-g"/>`+scT(470,190,'les champs de Moab','sc-t sc-c')+scT(470,208,'un peuple étranger','sc-s sc-c')+
+  `<path d="M160 120C220 60 380 60 440 120" class="sc-ln sc-dash"/>`+scA(430,110,442,122,'sc-ln')+scT(300,56,'l’aller : la famine (1:1)','sc-s sc-c')+
+  `<path d="M440 230C380 262 220 262 160 230" class="sc-lb"/>`+scA(172,236,158,229,'sc-lb')+scT(300,266,'le retour : « l’Éternel avait donné du pain » (1:6)','sc-s sc-c'),
+  'Le voyage de Bethléhem à Moab, et le retour'),
+ // Ruth : du vide au plein
+ 'vide-plein':()=>{const P=[[40,60,'Une famille','à Bethléhem'],[190,180,'« Les mains vides »','Mara, ch. 1'],[320,140,'Le champ de Boaz','ch. 2'],[440,95,'L’aire, la nuit','ch. 3'],[530,40,'« Un fils est né à Naomi »','ch. 4']];
+  return scSvg(270,`<path d="M40 60C90 60 130 182 190 180S280 150 320 140 400 110 440 95 500 44 530 40" class="sc-lb"/>`+
+  P.map(([x,y,a,b],i)=>scC(x,y,i===1?10:8,i===1?'sc-g':i===4?'sc-o':'sc-b')+scT(x,y+(i===1?30:-26),a,'sc-t',i===4?'end':'middle')+scT(x,y+(i===1?48:-10),b,'sc-s',i===4?'end':'middle')).join('')+
+  scT(300,262,'la courbe du livre : Dieu remplit ce qui était vide','sc-i sc-c'),'Du vide au plein')},
+ // Ruth 2 : la providence
+ 'providence':()=>{const N=[['La famine','1:1'],['L’exil en Moab','1:2'],['Ruth s’attache','1:16'],['Le retour à la moisson','1:22'],['« Par hasard », le champ de Boaz','2:3'],['Un parent rédempteur','2:20']];
+  const pos=i=>i<3?[110+i*190,60]:[490-(i-3)*190,170];
+  return scSvg(240,`<path d="M110 60H490C560 60 560 170 490 170H110" class="sc-lo" style="stroke-dasharray:2 6;stroke-width:2.6"/>`+
+  N.map(([t,r],i)=>{const [x,y]=pos(i);return scR(x-85,y-28,170,56,i===5?'sc-o':'sc-card',16)+scT(x,y-2,t.length>22?t.slice(0,t.indexOf(',')+1)||t:t,'sc-t sc-c'+(i===5?' sc-w':''))+(t.length>22?scT(x,y+14,t.slice(t.indexOf(',')+2),'sc-t sc-c'):scT(x,y+16,r,'sc-s sc-c'+(i===5?' sc-w':'')))}).join('')+
+  scT(300,228,'Le fil d’or : la main de Dieu, qui ne se voit qu’après coup','sc-i sc-c'),'La providence dans le livre de Ruth')},
+ // Ruth 3 : le rédempteur
+ 'goel':()=>{const C=[['Un proche parent','« de la famille d’Élimélec »',['« né d’une femme »','Galates 4:4']],['Capable de payer','« puissant et riche »',['« le sang précieux »','1 Pierre 1:19']],['Qui le veut','« je rachèterai »',['« donner sa vie »','Marc 10:45']]];
+  return scSvg(270,scT(80,118,'Boaz','sc-t sc-c')+scT(80,208,'Jésus','sc-t sc-c')+
+  C.map(([h,b,j],i)=>{const x=150+i*150;return scR(x,20,140,50,'sc-gp',14)+scT(x+70,50,h,'sc-t sc-c')+
+   scR(x,85,140,62,'sc-card',14)+scT(x+70,112,'✓','sc-t sc-c')+scT(x+70,132,b,'sc-s sc-c')+
+   scR(x,175,140,70,'sc-o',14)+scT(x+70,198,'✓','sc-t sc-w sc-c')+scT(x+70,218,j[0],'sc-t sc-w sc-c')+scT(x+70,236,j[1],'sc-s sc-w sc-c')}).join(''),
+  'Les trois conditions du rédempteur, en Boaz et en Jésus')},
+ // Ruth 4 : la généalogie
+ 'genealogie':()=>{const R1=[['Juda','Tamar'],['Pérets',''],['…',''],['Salmon','Rahab'],['Boaz','Ruth']],R2=[['Obed',''],['Isaï',''],['David',''],['…',''],['Jésus','']];
+  const node=(x,y,[a,f],last)=>scR(x-50,y-24,100,f?62:48,last?'sc-o':'sc-card',14)+scT(x,y+(f?-3:5),a,'sc-t sc-c'+(last?' sc-w':''))+(f?scT(x,y+20,'+ '+f,'sc-t sc-c')+`<rect x="${x-34}" y="${y+28}" width="68" height="3" rx="1.5" class="sc-g"/>`:'');
+  return scSvg(270,R1.map((n,i)=>node(65+i*117,50,n)).join('')+[0,1,2,3].map(i=>scA(118+i*117,50,128+i*117,50)).join('')+
+  `<path d="M533 90V140" class="sc-ln"/>`+scA(533,128,533,142)+
+  R2.slice().reverse().map((n,i)=>node(65+i*117,180,n,i===0)).join('')+[0,1,2,3].map(i=>scA(128+i*117,180,118+i*117,180)).join('')+
+  `<rect x="150" y="238" width="22" height="4" rx="2" class="sc-g"/>`+scT(180,244,'des femmes au parcours inattendu dans la lignée du Messie (Mt 1:3-6)','sc-s','start'),
+  'De Juda à Jésus, en passant par Ruth')},
+ // Jonas 1 : la mauvaise direction
+ 'jonas-carte':()=>scSvg(270,
+  scR(20,70,250,120,'sc-gp',24)+scT(165,90,'mer Méditerranée','sc-s sc-c')+
+  scC(60,130,9,'sc-b')+scT(40,112,'Tarsis','sc-t','start')+scT(86,112,'(Espagne ?)','sc-s','start')+
+  scC(270,130,9,'sc-ink')+scT(270,112,'Japho','sc-t sc-c')+
+  scC(540,130,11,'sc-o')+scT(540,105,'Ninive','sc-t sc-c')+scT(540,160,'Assyrie','sc-s sc-c')+
+  `<path d="M290 130H520" class="sc-lo sc-dash"/>`+scA(505,130,526,130,'sc-lo')+scT(405,122,'Dieu : « va à l’est »','sc-s sc-c')+scT(405,148,'≈ 800 km','sc-s sc-c')+
+  `<path d="M266 142C240 236 90 236 62 144" class="sc-lb"/>`+scA(66,158,62,143,'sc-lb')+scT(165,256,'Jonas : à l’ouest, plus de 3 000 km','sc-t sc-c')+
+  scT(30,30,'← ouest','sc-s','start')+scT(570,30,'est →','sc-s','end'),
+  'Dieu envoie Jonas à l’est, il fuit vers l’ouest'),
+ // Jonas 1-2 : la descente
+ 'descente':()=>{const St=[['Il se lève pour fuir','1:3'],['Il descend à Japho','1:3'],['au fond du navire','1:5'],['jeté dans la mer','1:15'],['aux racines des montagnes','2:7']];
+  return scSvg(290,`<path d="M20 50${St.map((_,i)=>`H${20+(i+1)*90}V${50+(i+1)*46}`).join('')}" class="sc-lb"/>`+
+  St.map(([t,r],i)=>scT(24+i*90,42+i*46,t,'sc-t','start')+scT(24+i*90,62+i*46,r,'sc-s','start')).join('').replace(/<text x="(\d+)" y="(\d+)" class="sc-s" text-anchor="start">/g,(m,x,y)=>`<text x="${x}" y="${+y+4}" class="sc-s" text-anchor="start">`)+
+  `<path d="M560 270C595 200 590 110 560 45" class="sc-lo" style="stroke-width:4"/>`+scA(567,62,560,44,'sc-lo')+
+  scT(560,140,'« Mais tu m’as','sc-t','end')+scT(560,158,'fait remonter »','sc-t','end')+scT(560,176,'Jonas 2:7','sc-s','end'),
+  'La descente de Jonas, et la remontée par la grâce')},
+ // Jonas 2 / Matthieu 12:40 : le signe de Jonas
+ 'signe-jonas':()=>{const J=['Jeté à la mer','3 jours, le poisson','Rendu à la terre','Ninive se repent'],C=['Livré à la mort','3 jours, le tombeau','Ressuscité !','Aux nations'];
+  const row=(y,L,f,lab)=>scT(20,y+5,lab,'sc-t','start')+L.map((t,i)=>scR(100+i*125,y-24,115,48,i===2?f:'sc-card',14)+scT(157+i*125,y+5,t,'sc-s sc-c'+(i===2?' sc-w':''))).join('')+[0,1,2].map(i=>scA(216+i*125,y,224+i*125,y)).join('');
+  return scSvg(225,row(50,J,'sc-g','Jonas')+row(150,C,'sc-o','Jésus')+[0,1,2,3].map(i=>`<path d="M${157+i*125} 80V118" class="sc-ln sc-dash"/>`).join('')+scT(350,212,'« il y a ici plus que Jonas » (Matthieu 12:41)','sc-i sc-c'),
+  'Le signe de Jonas accompli en Jésus')},
+ // Jonas 3 : la repentance
+ 'repentance':()=>scSvg(265,
+  [['Croire','« ils crurent à Dieu »','3:5'],['Revenir','de sa mauvaise voie','3:8'],['S’en remettre','« Qui sait ? »','3:9']].map(([t,a,r],i)=>{const x=100+i*170;return scC(x,80,52,i===1?'sc-b':'sc-bp')+scT(x,78,t,'sc-t sc-c'+(i===1?' sc-w':''))+scT(x,96,r,'sc-s sc-c'+(i===1?' sc-w':''))+scT(x,154,a,'sc-s sc-c')}).join('')+
+  scA(156,80,212,80)+scA(326,80,382,80)+
+  `<path d="M440 168C440 236 100 236 100 168" class="sc-lo"/>`+scA(104,180,100,166,'sc-lo')+scT(300,254,'… et Dieu « revient » de sa colère (3:10)','sc-t sc-c'),
+  'Les trois mouvements de la repentance de Ninive'),
+ // Jonas 4 : deux pitiés
+ 'deux-pities':()=>{const bar=(x,y,w,f,t,v)=>scR(x,y,Math.max(w,4),26,f,8)+scT(x-10,y+18,t,'sc-s','end')+scT(x+Math.max(w,4)+8,y+18,v,'sc-s','start');
+  return scSvg(250,scT(20,30,'La pitié de Jonas','sc-t','start')+bar(170,46,260,'sc-b','pour le ricin','une plante, une nuit')+bar(170,80,4,'sc-b','pour Ninive','rien')+
+  scT(20,140,'Le cœur de Dieu','sc-t','start')+bar(170,156,40,'sc-o','pour le ricin','une plante')+bar(170,190,330,'sc-o','pour Ninive','')+scT(330,208,'120 000 personnes… et les animaux','sc-s sc-w sc-c'),
+  'Ce qui compte pour Jonas, ce qui compte pour Dieu')},
+ // Philippiens 1 : la prison retournée
+ 'prison-retournee':()=>{const O=[[110,'La garde du prétoire','entend parler de Christ','1:13'],[300,'Les frères','prennent de l’assurance','1:14'],[490,'Christ','est annoncé','1:18']];
+  return scSvg(250,scR(220,20,160,64,'sc-card',18)+[270,286,302,318,334].map((x,i)=>`<ellipse cx="${x}" cy="48" rx="10" ry="${i%2?4:7}" class="sc-ln" style="stroke-width:2.2"/>`).join('')+scT(300,76,'Paul enchaîné','sc-s sc-c')+
+  O.map(([x,a,b,r])=>scA(300,90,x,148,'sc-lo')+scR(x-90,150,180,76,x===490?'sc-o':'sc-gp',16)+scT(x,178,a,'sc-t sc-c'+(x===490?' sc-w':''))+scT(x,197,b,'sc-s sc-c'+(x===490?' sc-w':''))+scT(x,215,r,'sc-s sc-c'+(x===490?' sc-w':''))).join(''),
+  'Les chaînes de Paul font avancer l’Évangile')},
+ // Philippiens 2:6-11 : le chemin du Christ
+ 'kenose':()=>{const D=[['en forme de Dieu',40],['il s’est dépouillé',90],['forme de serviteur',140],['obéissant jusqu’à la mort',190]],U=[['au-dessus de tout nom',90],['tout genou fléchira',140]];
+  return scSvg(340,`<path d="M180 40L300 250L420 40" class="sc-lb" style="stroke-width:3"/>`+
+  D.map(([t,y],i)=>{const x=180+(y-40)*120/210;return scC(x,y,7,'sc-b')+scT(x-14,y+5,t,'sc-t','end')}).join('')+
+  U.map(([t,y])=>{const x=420-(y-40)*120/210;return scC(x,y,7,'sc-o')+scT(x+14,y+5,t,'sc-t','start')}).join('')+
+  scC(420,40,12,'sc-o')+scT(420,20,'« Jésus-Christ est Seigneur »','sc-t sc-c')+
+  `<path d="M300 222v44M286 236h28" class="sc-ink" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>`+scT(300,292,'la mort de la croix','sc-t sc-c')+
+  scT(150,322,'il s’abaisse (v. 6-8)','sc-s sc-c')+scT(450,322,'Dieu l’élève (v. 9-11)','sc-s sc-c'),
+  'Le chemin du Christ, de l’abaissement à la gloire')},
+ // Philippiens 3:7-8 : le bilan
+ 'bilan':()=>scSvg(300,
+  scR(20,20,250,262,'sc-card',18)+scT(145,50,'Ce que je comptais comme gain','sc-t sc-c')+
+  scList(145,82,['circoncis le huitième jour','de la race d’Israël','de la tribu de Benjamin','pharisien','plein de zèle','irréprochable selon la loi'],'sc-s sc-c sc-barre','middle',26)+
+  scT(145,256,'→ une perte, « de la boue »','sc-t sc-c')+
+  scA(282,150,318,150,'sc-lo')+
+  scR(330,60,250,182,'sc-o',18)+scT(455,96,'Gagner Christ','sc-t sc-w sc-c')+
+  scList(455,132,['le connaître, lui','être trouvé en lui','la justice qui vient de Dieu','par la foi'],'sc-s sc-w sc-c','middle',26),
+  'Le bilan de Paul en Philippiens 3'),
+ // Philippiens 3:13-14 : la course
+ 'course':()=>scSvg(230,
+  `<path d="M20 150H560" class="sc-ln" style="stroke-width:10;opacity:.18"/><path d="M20 150H560" class="sc-ln sc-dash"/>`+
+  scT(90,120,'ce qui est en arrière','sc-s sc-c')+scT(90,184,'nos gloires, nos fautes','sc-s sc-c')+`<path d="M40 136h100" class="sc-ln sc-dash"/>`+
+  scC(260,150,16,'sc-b')+`<path d="M276 150h120" class="sc-lb"/>`+scA(390,150,404,150,'sc-lb')+scT(260,120,'je cours','sc-t sc-c')+scT(330,184,'me portant en avant','sc-s sc-c')+
+  `<path d="M520 150V70" class="sc-ln" style="stroke-width:2.4"/><path d="M520 72h44l-10 14 10 14h-44Z" class="sc-o"/>`+scT(520,184,'le but : le prix','sc-t sc-c')+scT(520,202,'de la vocation céleste','sc-s sc-c')+
+  scT(300,40,'« je cours… puisque j’ai été saisi par Jésus-Christ » (3:12)','sc-i sc-c'),
+  'La course du chrétien vers le but'),
+ // Philippiens 4:6-7 : la paix qui monte la garde
+ 'garnison':()=>scSvg(260,
+  `<path d="M60 120c-22 0-30-26-10-34 0-22 30-28 40-12 12-16 42-10 42 12 22 4 18 34-4 34Z" class="sc-card"/>`+scT(88,108,'inquiétude','sc-s sc-c')+
+  scA(150,110,206,110)+
+  scR(210,70,170,92,'sc-gp',18)+scT(295,100,'en toute chose,','sc-s sc-c')+scT(295,120,'prières · demandes','sc-t sc-c')+scT(295,140,'· actions de grâces','sc-t sc-c')+
+  scA(386,110,420,110)+
+  `<path d="M430 40h140v80c0 60-40 90-70 104-30-14-70-44-70-104Z" class="sc-o" style="opacity:.18"/><path d="M430 40h140v80c0 60-40 90-70 104-30-14-70-44-70-104Z" class="sc-lo"/>`+
+  scHeart(478,80,1.2,'sc-b')+scT(478,124,'cœurs','sc-s sc-c')+scC(524,92,10,'sc-g')+scT(524,124,'pensées','sc-s sc-c')+
+  scT(500,160,'gardés par la paix','sc-t sc-c')+scT(500,178,'de Dieu','sc-t sc-c')+
+  scT(300,248,'« la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées »','sc-s sc-c'),
+  'De l’inquiétude à la paix qui garde'),
+ // Jacques 1:19 : les trois vitesses
+ 'ecouter':()=>{const R=[['Écouter','prompt',0.86,'sc-g'],['Parler','lent',0.16,'sc-b'],['Se mettre en colère','lent',0.06,'sc-b']];
+  return scSvg(240,scT(210,26,'lent','sc-s sc-c')+scT(530,26,'prompt','sc-s sc-c')+
+  R.map(([t,v,p,c],i)=>{const y=70+i*60,x=210+p*320;return scT(180,y+5,t,'sc-t','end')+scR(210,y-5,320,10,'sc-gp',5)+scR(210,y-5,Math.max(p*320,8),10,c,5)+scC(x,y,13,c)+scT(x,y+32,v,'sc-s sc-c')}).join(''),
+  'Prompt à écouter, lent à parler, lent à la colère')},
+ // Jacques 2 : la racine et le fruit
+ 'foi-oeuvres':()=>scSvg(320,
+  '<g transform="translate(-50 0)">'+`<path d="M300 250V140" class="sc-ln" style="stroke-width:12;stroke:var(--brand-strong)"/>`+
+  `<path d="M300 140C230 140 190 110 190 80S240 20 300 22 410 40 410 80 370 140 300 140Z" class="sc-gp"/><path d="M300 140C230 140 190 110 190 80S240 20 300 22 410 40 410 80 370 140 300 140Z" class="sc-lg"/>`+
+  [[240,70],[300,50],[360,72],[270,108],[335,110]].map(([x,y])=>scC(x,y,11,'sc-b')).join('')+
+  `<path d="M300 250c-30 10-60 30-80 50M300 250c30 10 60 30 80 50M300 250v50M300 260c-15 15-30 30-40 50M300 260c15 15 30 30 40 50" class="sc-lo"/>`+
+  `<path d="M150 250H450" class="sc-ln"/>`+scT(320,200,'Christ','sc-t','start')+'</g>'+
+  scT(400,70,'Les fruits : les œuvres','sc-t','start')+scT(400,88,'« créés pour de bonnes','sc-s','start')+scT(400,104,'œuvres » (Ép 2:10)','sc-s','start')+scT(400,124,'→ Jacques','sc-s','start')+
+  scT(400,270,'La racine : la foi','sc-t','start')+scT(400,288,'« sauvés par grâce, par','sc-s','start')+scT(400,304,'la foi » (Ép 2:8) → Paul','sc-s','start'),
+  'La foi est la racine, les œuvres sont le fruit'),
+ // Jacques 3 : la langue
+ 'langue':()=>{const C=[['Le mors','dirige le cheval','sc-gp'],['Le gouvernail','dirige le navire','sc-gp'],['L’étincelle','embrase la forêt','sc-bp']];
+  const ico=[x=>`<circle cx="${x-22}" cy="78" r="12" class="sc-lg"/><circle cx="${x+22}" cy="78" r="12" class="sc-lg"/><path d="M${x-10} 78h20" class="sc-lg" style="stroke-width:4"/>`,
+   x=>`<path d="M${x-44} 70h88l-14 22h-60Z" class="sc-lg"/><path d="M${x} 70V42l26 22" class="sc-lg"/><path d="M${x+30} 90v16h8" class="sc-lb" style="stroke-width:3"/>`,
+   x=>`<path d="M${x-30} 100c-8-12 4-20 0-32 10 6 14 14 12 22 4-4 4-8 2-12 8 8 6 18-2 22Z" class="sc-b"/>`+[[x+6,100],[x+26,100],[x+46,100]].map(([a,b])=>`<path d="M${a} ${b}l10-34 10 34Z" class="sc-g"/>`).join('')];
+  return scSvg(210,C.map(([t,s,f],i)=>{const x=105+i*195;return scR(x-90,20,180,170,f,20)+ico[i](x)+scT(x,140,t,'sc-t sc-c')+scT(x,162,s,'sc-s sc-c')}).join(''),
+  'Le mors, le gouvernail et l’étincelle')},
+ // Jacques 3:13-18 : deux sagesses
+ 'deux-sagesses':()=>scSvg(330,
+  scR(20,20,250,290,'sc-card',18)+scT(145,52,'La sagesse d’en bas','sc-t sc-c')+
+  scList(145,92,['zèle amer (jalousie)','esprit de dispute','se glorifier','mentir contre la vérité'],'sc-s sc-c','middle',26)+
+  scR(55,240,180,40,'sc-bp',14)+scT(145,265,'→ le désordre','sc-t sc-c')+
+  scR(330,20,250,290,'sc-gp',18)+scT(455,52,'La sagesse d’en haut','sc-t sc-c')+
+  scList(455,84,['pure','pacifique','modérée','conciliante','pleine de miséricorde','et de bons fruits','sans duplicité, sans hypocrisie'],'sc-s sc-c','middle',22)+
+  scR(365,240,180,40,'sc-g',14)+scT(455,265,'→ la paix','sc-t sc-w sc-c'),
+  'Deux sagesses et leurs fruits'),
+ // Jacques 4:1 : l'iceberg
+ 'iceberg':()=>scSvg(320,
+  `<path d="M0 110H600" class="sc-lg" style="stroke-width:2.4"/><rect x="0" y="110" width="600" height="210" class="sc-gp" style="opacity:.6"/>`+
+  `<path d="M262 110L285 70 300 50 318 78 338 110Z" class="sc-card"/>`+scT(360,74,'ce qu’on voit : les disputes','sc-t','start')+scT(360,92,'la vaisselle, l’argent, l’horaire…','sc-s','start')+
+  `<path d="M262 110L200 150 168 236 214 302 384 304 442 232 414 150 338 110Z" class="sc-card"/>`+
+  scT(300,160,'sous la surface :','sc-s sc-c')+scT(300,184,'nos désirs qui se battent','sc-t sc-c')+
+  scList(300,212,['être servi · avoir raison','le contrôle · le confort','être reconnu'],'sc-s sc-c','middle',20)+
+  scT(20,140,'Jacques 4:1','sc-s','start'),
+  'L’iceberg des querelles'),
+ // Jacques 5:13-16 : prier en toute situation
+ 'situations-priere':()=>{const S=[[110,60,'Souffrance ?','qu’il prie'],[490,60,'Joie ?','qu’il chante'],[110,200,'Maladie ?','qu’il appelle les anciens'],[490,200,'Péché ?','qu’il confesse']];
+  return scSvg(260,scC(300,130,46,'sc-o')+scT(300,126,'Dieu','sc-t sc-w sc-c')+scT(300,144,'qui entend','sc-s sc-w sc-c')+
+  S.map(([x,y,a,b])=>scR(x-95,y-34,190,68,'sc-card',16)+scT(x,y-4,a,'sc-t sc-c')+scT(x,y+16,b,'sc-s sc-c')+scA(x+(x<300?96:-96),y+(y<130?14:-14),x<300?252:348,y<130?112:148,'sc-lo')).join('')+
+  scT(300,250,'« priez les uns pour les autres, afin que vous soyez guéris »','sc-i sc-c'),
+  'Prier en toute situation')},
+ // 1 Jean 1:6 - 2:1 : trois mensonges, trois vérités
+ 'lumiere':()=>{const R=[['… être en communion avec lui','en marchant dans les ténèbres','1:6','marchons dans la lumière :','le sang de Jésus nous purifie','1:7'],['… ne pas avoir de péché','','1:8','confessons nos péchés :','il pardonne et purifie','1:9'],['… ne pas avoir péché','','1:10','avons un avocat :','Jésus-Christ le juste','2:1']];
+  return scSvg(330,scT(145,26,'« Si nous disons… »','sc-t sc-c')+scT(455,26,'« Mais si nous… »','sc-t sc-c')+
+  R.map(([a,b,r,c,d,r2],i)=>{const y=44+i*94;return scR(20,y,250,78,'sc-card',16)+scT(145,y+30,a,'sc-s sc-c')+(b?scT(145,y+48,b,'sc-s sc-c'):'')+scT(145,y+(b?68:56),r,'sc-s sc-c')+
+   scA(276,y+39,322,y+39,'sc-lo')+scR(330,y,250,78,'sc-o',16)+scT(455,y+28,c,'sc-t sc-w sc-c')+scT(455,y+48,d,'sc-s sc-w sc-c')+scT(455,y+66,r2,'sc-s sc-w sc-c')}).join(''),
+  'Trois mensonges et trois vérités sur le péché')},
+ // 1 Jean : les trois tests
+ 'trois-tests':()=>{const P=[['La vérité','Jésus venu en chair','2:22 · 4:2'],['L’obéissance','garder ses commandements','2:3-6'],['L’amour','aimer son frère','2:10 · 4:7']];
+  return scSvg(280,scR(60,20,480,52,'sc-o',16)+scT(300,52,'Une foi authentique : « nous savons que nous l’avons connu »','sc-t sc-w sc-c')+
+  P.map(([t,a,r],i)=>{const x=130+i*170;return scR(x-60,80,120,140,i===2?'sc-bp':'sc-gp',10)+scT(x,124,t,'sc-t sc-c')+scT(x,150,a.split(' ').slice(0,2).join(' '),'sc-s sc-c')+scT(x,168,a.split(' ').slice(2).join(' '),'sc-s sc-c')+scT(x,198,r,'sc-s sc-c')}).join('')+
+  scR(40,228,520,14,'sc-card',7)+scT(300,268,'trois piliers : si l’un manque, l’édifice penche','sc-i sc-c'),
+  'Les trois tests de la vraie foi')},
+ // 1 Jean 2:16 : trois convoitises
+ 'trois-convoitises':()=>{const H=['','Ève · Genèse 3:6','Jésus · Luc 4'],R=[['La convoitise','de la chair','« bon à manger »','les pierres en pain'],['La convoitise','des yeux','« agréable à la vue »','tous les royaumes'],['L’orgueil','de la vie','« ouvrir l’intelligence »','se jeter du temple']];
+  return scSvg(330,H.map((h,j)=>scT([90,300,490][j],28,h,'sc-t sc-c')).join('')+
+  R.map(([a,b,e,j],i)=>{const y=44+i*80;return scR(20,y,140,66,'sc-bp',14)+scT(90,y+30,a,'sc-t sc-c')+scT(90,y+48,b,'sc-s sc-c')+
+   scR(200,y,200,66,'sc-card',14)+scT(300,y+30,e,'sc-s sc-c')+scT(300,y+48,'elle cède','sc-s sc-c')+
+   scR(420,y,160,66,'sc-gp',14)+scT(500,y+30,j,'sc-s sc-c')+scT(500,y+48,'« Il est écrit » : vaincu','sc-t sc-c')}).join('')+
+  scT(300,318,'« le monde passe… celui qui fait la volonté de Dieu demeure » (2:17)','sc-i sc-c'),
+  'Les trois convoitises, en Éden et au désert')},
+ // 1 Jean 3:12-16 : prendre ou donner
+ 'prendre-donner':()=>scSvg(260,
+  scR(20,30,240,180,'sc-card',20)+scT(140,62,'Caïn','sc-t sc-c')+
+  scC(140,120,28,'sc-bp')+scA(60,120,108,120,'sc-lb')+scA(220,120,172,120,'sc-lb')+scA(140,180,140,152,'sc-lb')+
+  scT(140,196,'il prend la vie de son frère (3:12)','sc-s sc-c')+
+  scR(340,30,240,180,'sc-o',20)+scT(460,62,'Christ','sc-t sc-w sc-c')+
+  `<path d="M460 92v56M444 108h32" style="stroke:#fff;stroke-width:4;stroke-linecap:round"/>`+scA(492,120,540,120,'sc-w').replace('sc-w','sc-ln" style="stroke:#fff')+scA(428,120,380,120,'sc-w').replace('sc-w','sc-ln" style="stroke:#fff')+
+  scT(460,196,'il donne sa vie pour nous (3:16)','sc-s sc-w sc-c')+
+  scT(300,124,'ou','sc-i sc-c')+scT(300,246,'« nous aussi, nous devons donner notre vie pour les frères »','sc-i sc-c'),
+  'Caïn prend, Christ donne'),
+ // 1 Jean 4 : la source de l'amour
+ 'source-amour':()=>{const L=[['Dieu est amour','4:8','sc-o',true],['Il nous a aimés le premier','il a envoyé son Fils · 4:9-10','sc-b',true],['Nous l’aimons','parce qu’il nous a aimés · 4:19','sc-bp',false],['Nous nous aimons les uns les autres','4:11','sc-gp',false],['Dieu devient visible','« Dieu demeure en nous » · 4:12','sc-card',false]];
+  return scSvg(340,`<path d="M300 40V300" class="sc-lo sc-dash" style="stroke-width:3"/>`+
+  L.map(([t,s,c,w],i)=>{const y=26+i*64,wd=380-i*30;return scR(300-wd/2,y,wd,48,c,24)+scT(300,y+21,t,'sc-t sc-c'+(w?' sc-w':''))+scT(300,y+38,s,'sc-s sc-c'+(w?' sc-w':''))}).join(''),
+  'L’amour coule de Dieu jusqu’à nous et à travers nous')},
+ // 1 Jean 5 : nous savons
+ 'nous-savons':()=>{const K=[['que nous avons la vie éternelle','5:13'],['qu’il nous écoute','5:15'],['que celui qui est né de Dieu est gardé','5:18'],['que nous sommes de Dieu','5:19'],['que le Fils de Dieu est venu','5:20']];
+  return scSvg(300,scT(300,26,'« Nous savons… »','sc-t sc-c')+
+  K.map(([t,r],i)=>{const y=42+i*50;return scR(60,y,480,40,i===0?'sc-o':'sc-card',20)+scC(86,y+20,11,i===0?'sc-card':'sc-g')+scT(86,y+25,'✓',i===0?'sc-t sc-c':'sc-t sc-w sc-c')+scT(108,y+25,t,'sc-t'+(i===0?' sc-w':''),'start')+scT(522,y+25,r,'sc-s'+(i===0?' sc-w':''),'end')}).join(''),
+  'Les certitudes de 1 Jean 5')},
+};
+//</schemas>
+// ─── Enseignement des études (fichiers foi-cours/<parcours>.txt, chargés à la demande) ───
+// Format : « ## n » ouvre l'étude n ; « # » titre ; « > Livre c:v1-v2 » verset cité ; « ! mot | langue | explication » ;
+// « % schéma | légende » ; « ? » pour aller plus loin ; « - » à vivre à deux ; « & » prière ; ligne vide = nouveau paragraphe.
+const foiCoursCache={};
+function loadFoiCours(id){
+ if(!foiCoursCache[id])foiCoursCache[id]=fetch(`foi-cours/${id}.txt?v=${APP_BUILD}`).then(r=>{if(!r.ok)throw new Error('cours');return r.text()}).then(foiCoursParse).catch(e=>{delete foiCoursCache[id];throw e});
+ return foiCoursCache[id];
+}
+function foiCoursParse(t){
+ const out={};let cur=null,para=[];const flush=()=>{if(para.length&&cur)cur.push(['p',para.join(' ')]);para=[]};
+ for(const raw of t.split(/\r?\n/)){const l=raw.trim();
+  if(/^##\s*\d+$/.test(l)){flush();cur=out[parseInt(l.slice(2))-1]=[];continue}
+  if(!cur||l.startsWith('//'))continue;
+  if(!l){flush();continue}
+  if('#>!%?-&'.includes(l[0])&&l[1]===' '){flush();const k=l[0],r=l.slice(2).trim();
+   if(k==='-'||k==='&'){const tp=k==='-'?'li':'pr',last=cur[cur.length-1];if(last&&last[0]===tp)last[1].push(r);else cur.push([tp,[r]])}else cur.push([k,r]);continue}
+  para.push(l)}
+ flush();return out;
+}
+const foiInline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+function foiRefParse(r){const m=String(r).match(/^(.+?) (\d+):(\d+)(?:-(\d+))?$/);if(!m)return null;const b=bibleBooks.findIndex(x=>x[0]===m[1]);return b<0?null:{b,c:+m[2]-1,v1:+m[3],v2:+(m[4]||m[3])}}
+function foiCoursHtml(blocks,bible){
+ return blocks.map(([k,x])=>{
+  if(k==='p')return `<p>${foiInline(x)}</p>`;
+  if(k==='#')return `<h3>${foiInline(x)}</h3>`;
+  if(k==='>'){const r=foiRefParse(x),ch=r&&bible&&bible.b[r.b]&&bible.b[r.b][r.c],vs=ch?ch.slice(r.v1-1,r.v2):[];return `<blockquote class="fc-verse">${vs.length?'« '+vs.map((v,j)=>(vs.length>1?`<sup>${r.v1+j}</sup>`:'')+esc(v)).join(' ')+' »':''}<cite>${esc(x)}</cite></blockquote>`}
+  if(k==='!'){const [w,l,d]=x.split('|').map(y=>y.trim());return `<aside class="fc-mot"><div><span class="fc-mot-w">${esc(w)}</span><small>${esc(l||'')}</small></div><p>${foiInline(d||'')}</p></aside>`}
+  if(k==='%'){const [id,leg]=x.split('|').map(y=>y.trim()),f=FOI_SCHEMAS[id];return f?`<figure class="fc-schema">${f()}${leg?`<figcaption>${foiInline(leg)}</figcaption>`:''}</figure>`:''}
+  if(k==='?')return `<aside class="fc-note"><b>Pour aller plus loin</b><p>${foiInline(x)}</p></aside>`;
+  if(k==='li')return `<div class="fc-vivre"><b>À vivre à deux</b><ul>${x.map(y=>`<li>${foiInline(y)}</li>`).join('')}</ul></div>`;
+  return '';
+ }).join('');
+}
+function foiCoursMount(){
+ const box=$('#foiCours');if(!box)return;const id=box.dataset.p,i=+box.dataset.i;
+ const show=(c,bible)=>{const b=$('#foiCours');if(!b||b.dataset.p!==id||+b.dataset.i!==i)return;const blocks=c[i];
+  if(!blocks){b.remove();return}
+  $('#foiCoursBody').innerHTML=foiCoursHtml(blocks.filter(x=>x[0]!=='pr'),bible);
+  const words=($('#foiCoursBody').textContent||'').split(/\s+/).length;
+  $('#foiCoursTime').textContent=`≈ ${Math.max(2,Math.round(words/170))} min de lecture`;
+  const pr=blocks.find(x=>x[0]==='pr'),slot=$('#foiPriere');
+  if(slot)slot.innerHTML=pr?`<section class="fc-priere"><span class="eyebrow">🙏 Prions ensemble</span>${pr[1].map(y=>`<p>${foiInline(y)}</p>`).join('')}</section>`:''};
+ loadFoiCours(id).then(c=>loadBible().then(d=>show(c,d),()=>show(c,null))).catch(()=>{const b=$('#foiCoursBody');if(b)b.innerHTML='<p class="fc-wait">L’enseignement n’a pas pu se charger (hors ligne ?). Il s’affichera à la prochaine connexion.</p>'});
 }
 function foiMount(){
- const el=$('#foiText');if(!el)return;const b=+el.dataset.b,c=+el.dataset.c,v1=+el.dataset.v1,v2=+el.dataset.v2;
+ foiCoursMount();const el=$('#foiText');if(!el)return;const b=+el.dataset.b,c=+el.dataset.c,v1=+el.dataset.v1,v2=+el.dataset.v2;
  loadBible().then(d=>{const box=$('#foiText');if(!box||+box.dataset.b!==b||+box.dataset.c!==c)return;const ch=d.b[b][c]||[],from=v1||1,to=Math.min(v2||ch.length,ch.length);box.innerHTML=ch.slice(from-1,to).map((t,j)=>`<span class="foi-v"><sup>${from+j}</sup>${esc(t)}</span>`).join(' ')}).catch(()=>{const box=$('#foiText');if(box)box.textContent='Le texte n’a pas pu se charger (hors ligne ?). Il s’affichera dès que la Bible aura été chargée une fois.'});
 }
 function renderPriere(){
@@ -3510,7 +3853,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-11-30.1';
+const APP_BUILD='2026-11-30.2';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
