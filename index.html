@@ -1039,6 +1039,16 @@ body{font-family:var(--sans);font-size:14.5px;line-height:1.6;background:var(--b
 @media(prefers-reduced-motion:reduce){.sync-flame *{animation:none!important}.sync-pill.online.ensemble .fl-feu,.sync-pill.online.fete .fl-feu{opacity:1;transform:scale(var(--fs,1))}}
 
 .sync-pill{cursor:pointer}
+
+/* Prière : historique des 3 derniers jours */
+.foi-histo{padding:16px 20px;margin-bottom:22px}.foi-histo .eyebrow{display:block;margin-bottom:4px}
+.foi-histo-day{border-top:1px solid var(--line)}.foi-histo-day:first-of-type{border-top:0}
+.foi-histo-day summary{display:flex;align-items:center;gap:12px;padding:11px 2px;cursor:pointer;list-style:none}.foi-histo-day summary::-webkit-details-marker{display:none}
+.foi-histo-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--brand-pale);color:var(--brand-strong);font-size:17px}
+.foi-histo-txt{flex:1;min-width:0}.foi-histo-txt small{display:block;font-size:11px;color:var(--muted)}.foi-histo-txt b{font-size:14px}
+.foi-histo-ok{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}.foi-histo-ok.on{color:var(--sage)}
+.foi-histo-day blockquote{margin:2px 0 8px;padding:8px 12px;border-left:2px solid var(--brand);font:italic 14.5px/1.55 var(--serif)}.foi-histo-day blockquote cite{display:block;font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--muted);margin-top:4px}
+.foi-histo-day .foi-pistes{margin:0 0 12px}
 /* Pictogrammes au trait, posés sur une double ligne de sol */
 .picto{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .co-part-num.co-picto{border:0;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);padding:5px}
@@ -2117,7 +2127,8 @@ function renderPriere(){
  const subjects=`<div class="section-heading"><h2>Nos sujets de prière</h2><small>Partagés entre nous deux</small></div><section class="card foi-subjects"><form id="foiPyForm" class="foi-py-form"><label class="visually-hidden" for="foiPyText">Nouveau sujet de prière</label><input id="foiPyText" name="text" maxlength="400" required placeholder="Pour quoi voulons-nous prier ?"><label class="visually-hidden" for="foiPyTheme">Thème</label><select id="foiPyTheme" name="theme"><option value="">Thème (facultatif)</option>${prayerThemes.map(x=>`<option value="${x.id}">${x.emoji} ${esc(x.title)}</option>`).join('')}</select><button class="btn" type="submit">${icons.plus} Ajouter</button></form><div class="foi-filters">${[['open','En prière',open.length],['ans','Exaucés',ans.length]].map(([k,l,c])=>`<button type="button" class="filter ${foiRt.pyFilter===k?'active':''}" data-foi-pyf="${k}">${l} (${c})</button>`).join('')}</div><ul class="foi-py-list">${items}</ul></section>`;
  const past=Object.entries(state.prayers).filter(([d,v])=>d!==todayKey&&v&&v.trim()).sort((a,b)=>b[0].localeCompare(a[0])),shown=foiRt.jAll?past:past.slice(0,5);
  const journal=`<div class="section-heading"><h2>Notre journal de prière</h2><small>Un merci, une pensée, une intention…</small></div><section class="card note-card"><span class="eyebrow">Notre prière / gratitude du jour</span><h3>Ce qu’on porte dans nos cœurs.</h3><label class="visually-hidden" for="prayerNote">Notre prière ou pensée du jour</label><textarea id="prayerNote" maxlength="4000" placeholder="Aujourd’hui, nous aimerions remercier Dieu pour…">${esc(state.prayers[todayKey]||'')}</textarea><br><button class="btn" data-action="save-prayer">${icons.check} Enregistrer notre pensée</button>${past.length?`<div class="foi-journal">${shown.map(([d,v])=>`<div class="foi-jday"><small>${fmtDate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small><p>${esc(v)}</p></div>`).join('')}${past.length>5?`<button type="button" class="text-link" data-foi-jall>${foiRt.jAll?'Voir moins':'Voir tout le journal ('+past.length+' jours)'}</button>`:''}</div>`:''}</section>`;
- return day+subjects+journal;
+ const histo=`<section class="card foi-histo"><span class="eyebrow">Les 3 derniers jours</span>${[1,2,3].map(i=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=dateKey(d),x=prayerOfDay(d),ok=!!state.foi.prayed[k];return `<details class="foi-histo-day"><summary><span class="foi-histo-ic" aria-hidden="true">${x.t.emoji}</span><span class="foi-histo-txt"><small>${i===1?'Hier':esc((w=>w.charAt(0).toUpperCase()+w.slice(1))(fmtDate(k,{weekday:'long',day:'numeric',month:'long'})))}</small><b>${esc(x.t.title)}</b></span><span class="foi-histo-ok${ok?' on':''}">${ok?'✓ Prié ensemble':'Pas noté'}</span></summary><blockquote>« ${esc(x.v.text)} »<cite>${esc(x.v.ref)}</cite></blockquote><ul class="foi-pistes">${x.p.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`}).join('')}</section>`;
+ return day+histo+subjects+journal;
 }
 function foiScrollTop(){window.scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{
@@ -4320,7 +4331,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-11-30.8';
+const APP_BUILD='2026-11-30.9';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
