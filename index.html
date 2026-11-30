@@ -1081,6 +1081,15 @@ body{font-family:var(--sans);font-size:14.5px;line-height:1.6;background:var(--b
 :root[data-scheme="dark"] .tr-fond{opacity:.35}
 :root[data-scheme="dark"] .fl-petale{opacity:.2}
 :root[data-scheme="dark"] .fl-nervure{opacity:.15}
+
+/* Audit design (lot 2) : mise en page mobile. */
+@media(max-width:600px){
+.section-heading,.finance-budget-head,.finance-ledger-head{flex-direction:column;align-items:flex-start;gap:4px}
+.section-heading small{margin-top:-2px}
+.foi-tabs:not(.pj-tabs) button{flex-direction:column;gap:3px;padding:8px 4px;font-size:12.5px;white-space:nowrap}
+.pj-tabs button{white-space:nowrap;font-size:12.5px;gap:5px}
+.pj-tabs button .icon{display:none}
+}
 </style>
 </head>
 <body>
@@ -3880,6 +3889,10 @@ state.bible=sanitizeBible(state.bible);state.herbier=sanitizeHerbier(state.herbi
 state.qflags=sanitizeQFlags(state.qflags);state.qreact=sanitizeQReact(state.qreact);state.foi=sanitizeFoi(state.foi);if(qPurge())save();
 
 function render(){notifSyncSoon();if(qPurge())save();document.documentElement.dataset.theme=['rose','sage','lilas'].includes(state.settings.theme)?state.settings.theme:'rose';updateHeader();const html={accueil:renderHome,calendrier:renderCalendar,plans:renderPlans,bible:renderBible,foi:renderFoi,herbier:renderHerbier,projets:renderProjects,depenses:renderFinance,parametres:renderSettings};surpriseCheck();$('#pageContent').innerHTML=(html[page]||renderHome)();syncDecorate();if(page==='bible')bibleMount();if(page==='foi')foiMount();feteCheck();hbMonthlyCheck()}
+// Typographie française : espace insécable avant ? ! : ; » et après « (évite les signes orphelins en fin de ligne).
+const NB_SKIP=/^(TEXTAREA|INPUT|SCRIPT|STYLE|SELECT|OPTION)$/;
+function nbFix(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!NB_SKIP.test(n.parentElement.tagName)&&!n.parentElement.isContentEditable&&/ [?!:;»]|« /.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L)n.nodeValue=n.nodeValue.replace(/ ([?!:;»])/g,'\u00A0$1').replace(/« /g,'«\u00A0')}
+{let nbT=0;new MutationObserver(()=>{if(nbT)return;nbT=requestAnimationFrame(()=>{nbT=0;nbFix($('#pageContent'))})}).observe($('#pageContent'),{childList:true,subtree:true,characterData:true})}
 function go(dest){if(!['accueil','calendrier','plans','bible','foi','herbier','projets','depenses','parametres'].includes(dest))dest='accueil';if(dest==='projets'&&!pjRt.keep)pjRt.view=null;pjRt.keep=false;page=dest;history.replaceState(null,'','#'+dest);render();window.scrollTo({top:0,behavior:'instant'});setMobileOpen(false)}
 function setMobileOpen(open){$('#sidebar').classList.toggle('open',open);$('#backdrop').classList.toggle('show',open);$('#mobileMenu').setAttribute('aria-expanded',String(open));$('#mobileMenu').setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu')}
 function openDialog(id){const d=document.getElementById(id);if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
@@ -4358,7 +4371,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-11-30.11';
+const APP_BUILD='2026-11-30.12';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
