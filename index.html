@@ -474,6 +474,7 @@
 .q-emo:hover{background:#ffffff2a;transform:translateY(-2px)}.q-emo:active{transform:scale(.9)}
 .q-emo.on{background:#fffaf2;border-color:#fffaf2;transform:scale(1.08)}
 .q-mot{position:relative;align-self:flex-start;max-width:100%;display:flex;flex-direction:column;gap:1px;padding:8px 26px 8px 12px;background:#fffaf2;color:#2f4b39;border-radius:4px 14px 14px 14px;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 3px 10px #0002}
+.q-mot.alt{align-self:flex-end;border-radius:14px 4px 14px 14px;background:#eef3ea}
 .q-mot strong{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7b8f74}
 .q-mot-del{position:absolute;right:5px;top:4px;width:20px;height:20px;padding:0;border:0;background:none;color:#7b8f74;font-size:15px;line-height:1;cursor:pointer}
 .q-mot-form{display:flex;gap:6px}
@@ -1409,14 +1410,20 @@ function categoryLabel(c){return ({date:'Rendez-vous',souvenir:'Souvenir',import
 function sanitizeQFlags(raw){const o={};if(raw&&typeof raw==='object')for(const [d,v] of Object.entries(raw).slice(0,2500))if(parseDate(d)&&v&&typeof v==='object'){const f={};for(const k of ['v1','v2','r'])if(v[k]===true)f[k]=true;if(Object.keys(f).length)o[d]=f}return o}
 // Après la découverte, chacun peut réagir à la réponse de l’autre : un emoji et/ou un petit mot (state.qreact[jour][qui réagit]).
 const Q_EMOJIS=['❤️','😂','🥹','😮','🙏','🔥'];
-function sanitizeQReact(raw){const o={};if(raw&&typeof raw==='object')for(const [d,v] of Object.entries(raw).slice(0,2500))if(parseDate(d)&&v&&typeof v==='object'){const x={};for(const w of ['p1','p2']){const y=v[w];if(!y||typeof y!=='object')continue;const z={};if(Q_EMOJIS.includes(y.e))z.e=y.e;if(typeof y.m==='string'&&y.m.trim())z.m=y.m.slice(0,300);if(z.e||z.m)x[w]=z}if(Object.keys(x).length)o[d]=x}return o}
+var Q_MAX=7;// messages au plus dans la conversation sous chaque réponse
+function sanitizeQReact(raw){const o={};if(raw&&typeof raw==='object')for(const [d,v] of Object.entries(raw).slice(0,2500))if(parseDate(d)&&v&&typeof v==='object'){const x={};for(const w of ['p1','p2']){const y=v[w];if(!y||typeof y!=='object')continue;const z={};if(Q_EMOJIS.includes(y.e))z.e=y.e;if(typeof y.m==='string'&&y.m.trim())z.m=y.m.slice(0,300);if(Array.isArray(y.ms)){const ms=y.ms.filter(q=>q&&typeof q.m==='string'&&q.m.trim()&&Number.isFinite(q.at)&&['p1','p2'].includes(q.on)).slice(-2*Q_MAX).map(q=>({m:q.m.slice(0,300),at:q.at,on:q.on}));if(ms.length)z.ms=ms}if(z.e||z.m||z.ms)x[w]=z}if(Object.keys(x).length)o[d]=x}return o}
+// Les messages de la conversation sous la réponse de w (écrits par l’un ou l’autre), du plus ancien au plus récent.
+function qThread(w,day){const d=(state.qreact||{})[day]||{},L=[];for(const by of ['p1','p2']){const y=d[by];if(!y)continue;if(y.m&&by!==w)L.push({by,m:y.m,at:0});for(const q of y.ms||[])if(q.on===w)L.push({by,m:q.m,at:q.at})}return L.sort((a,b)=>a.at-b.at)}
 function qReactHtml(w,me,day=todayKey){const s=state.settings,by=w==='p1'?'p2':'p1',r=((state.qreact||{})[day]||{})[by]||{},can=!me||me===by,nm=esc(s[by]),pop=qReactPop===by&&day===todayKey;
+ const th=qThread(w,day),full=th.length>=Q_MAX,last=th.length?th[th.length-1].by:w,next=me||(last===by?w:by);
  let h='';
  if(r.e)h+=`<span class="q-react-badge${pop?' pop':''}" title="Réaction de ${nm}">${r.e}</span>`;
- if(r.m)h+=`<div class="q-mot"><strong>${nm}</strong><span>${esc(r.m)}</span>${can?`<button type="button" class="q-mot-del" data-action="q-mot-del" data-who="${by}" data-day="${day}" aria-label="Effacer mon mot">×</button>`:''}</div>`;
- if(can)h+=`<div class="q-react-bar" role="group" aria-label="${me?'Ma réaction':'Réaction de '+nm}">${Q_EMOJIS.map(e=>`<button type="button" class="q-emo${r.e===e?' on':''}" data-action="q-react" data-who="${by}" data-day="${day}" data-e="${e}" aria-pressed="${r.e===e}">${e}</button>`).join('')}</div>
-<form class="q-mot-form" data-who="${by}" data-day="${day}"><input type="text" maxlength="300" name="mot" placeholder="${r.m?'Changer mon petit mot…':me?`Un petit mot pour ${esc(s[w])}…`:`Le mot de ${nm} pour ${esc(s[w])}…`}" aria-label="Petit mot en réponse"><button type="submit" class="q-mot-send" aria-label="Envoyer">➤</button></form>`;
- else if(!r.e&&!r.m)h+=`<small class="q-react-wait">${nm} n’a pas encore réagi.</small>`;
+ if(can)h+=`<div class="q-react-bar" role="group" aria-label="${me?'Ma réaction':'Réaction de '+nm}">${Q_EMOJIS.map(e=>`<button type="button" class="q-emo${r.e===e?' on':''}" data-action="q-react" data-who="${by}" data-day="${day}" data-e="${e}" aria-pressed="${r.e===e}">${e}</button>`).join('')}</div>`;
+ h+=th.map(x=>`<div class="q-mot${x.by===w?' alt':''}"><strong>${esc(s[x.by])}</strong><span>${esc(x.m)}</span>${!me||me===x.by?`<button type="button" class="q-mot-del" data-action="q-mot-del" data-who="${x.by}" data-at="${x.at}" data-day="${day}" aria-label="Effacer ce message">×</button>`:''}</div>`).join('');
+ const ph=th.length?(me?'Répondre…':`Réponse de ${esc(s[next])}…`):me===w?`Un mot sur ma réponse…`:me?`Un petit mot pour ${esc(s[w])}…`:`Le mot de ${esc(s[next])} pour ${esc(s[w])}…`;
+ if(!full)h+=`<form class="q-mot-form" data-on="${w}" data-who="${next}" data-day="${day}"><input type="text" maxlength="300" name="mot" placeholder="${ph}" aria-label="Message dans la conversation"><button type="submit" class="q-mot-send" aria-label="Envoyer">➤</button></form>${th.length?`<small class="q-react-wait">${th.length} / ${Q_MAX} messages</small>`:''}`;
+ else h+=`<small class="q-react-wait">${Q_MAX} messages : la suite, de vive voix ♡</small>`;
+ if(!can&&!r.e&&!th.length)h+=`<small class="q-react-wait">${nm} n’a pas encore réagi.</small>`;
  return `<div class="q-react">${h}</div>`}
 let qReactPop=null;
 let qWasRev=null;
@@ -1435,12 +1442,12 @@ function questionAnswersHtml(){
  const foot=rev?`<small>Nous avons découvert nos réponses ♡ Réagissons, laissons-nous un petit mot, et prenons le temps d’en parler.</small>`:`<small>${both?'Nous avons répondu tous les deux ! Découvrons-les ensemble.':wait}</small><button class="btn" data-action="q-reveal"${both?'':' disabled'}>${both?'✦ Découvrir nos réponses':'Découvrir nos réponses'}</button>`;
  const html=`<div class="answers${anim?' q-anim':''}">${col('p1')}${col('p2')}</div><div class="q-foot">${foot}</div>${qHistHtml()}`;qReactPop=null;return html;
 }
-function qReactSet(by,patch,dk=todayKey){const day={...((state.qreact||{})[dk]||{})},cur={...(day[by]||{}),...patch};for(const k of ['e','m'])if(!cur[k])delete cur[k];
+function qReactSet(by,patch,dk=todayKey){const day={...((state.qreact||{})[dk]||{})},cur={...(day[by]||{}),...patch};for(const k of ['e','m'])if(!cur[k])delete cur[k];if(cur.ms&&!cur.ms.length)delete cur.ms;
  if(Object.keys(cur).length)day[by]=cur;else delete day[by];state.qreact=state.qreact||{};if(Object.keys(day).length)state.qreact[dk]=day;else delete state.qreact[dk];save();render()}
 function qAction(a,btn){
  if(a==='q-react'||a==='q-mot-del'){const dk=qDayOf(btn);if(!(state.qflags[dk]||{}).r)return true;const by=btn.dataset.who==='p2'?'p2':'p1';
   if(a==='q-react'){const e=Q_EMOJIS.includes(btn.dataset.e)?btn.dataset.e:'',cur=(((state.qreact||{})[dk]||{})[by]||{}).e;qReactPop=e&&e!==cur&&dk===todayKey?by:null;qReactSet(by,{e:e===cur?'':e},dk)}
-  else qReactSet(by,{m:''},dk);
+  else{const at=Number(btn.dataset.at)||0,cur=((state.qreact||{})[dk]||{})[by]||{};qReactSet(by,at?{ms:(cur.ms||[]).filter(q=>q.at!==at)}:{m:''},dk)}
   return true}
  if(a!=='q-validate'&&a!=='q-unvalidate'&&a!=='q-reveal')return false;
  const qd=a==='q-reveal'?qDayOf(btn):todayKey,f={...(state.qflags[qd]||{})},w=btn.dataset.who==='p2'?'p2':'p1',n=w==='p1'?1:2;
@@ -3467,7 +3474,7 @@ function syncAction(a){
  if(a==='guide-replay'){go('accueil');setTimeout(guideReplay,450);return true}
  return false;
 }
-document.addEventListener('submit',e=>{const qf=e.target.closest&&e.target.closest('.q-mot-form');if(qf){e.preventDefault();const dk=qDayOf(qf);if(!(state.qflags[dk]||{}).r)return;const m=(qf.elements.mot.value||'').trim().slice(0,300);if(!m){qf.elements.mot.focus();return}qf.elements.mot.blur();qReactSet(qf.dataset.who==='p2'?'p2':'p1',{m},dk);toast('Petit mot envoyé ♡');return}});
+document.addEventListener('submit',e=>{const qf=e.target.closest&&e.target.closest('.q-mot-form');if(qf){e.preventDefault();const dk=qDayOf(qf);if(!(state.qflags[dk]||{}).r)return;const m=(qf.elements.mot.value||'').trim().slice(0,300);if(!m){qf.elements.mot.focus();return}const on=qf.dataset.on==='p2'?'p2':'p1';if(qThread(on,dk).length>=Q_MAX){toast(`${Q_MAX} messages au plus : la suite, de vive voix ♡`);return}const by=qf.dataset.who==='p2'?'p2':'p1',cur=((state.qreact||{})[dk]||{})[by]||{};let at=Date.now();for(const q of cur.ms||[])if(q.at>=at)at=q.at+1;qf.elements.mot.blur();qReactSet(by,{ms:[...(cur.ms||[]),{m,at,on}].slice(-2*Q_MAX)},dk);toast('Message envoyé ♡');return}});
 document.addEventListener('submit',e=>{if(e.target.id!=='syncJoinForm')return;e.preventDefault();const code=e.target.elements.code.value;if(!validCode(code)){toast('Code invalide : 16 caractères, par exemple K7QF-M3XA-9PRT-WC4H.');return}if(confirm('Rejoindre cet espace ? Les données actuelles de ce téléphone seront remplacées par celles de notre espace partagé.'))joinSpace(code,$('#syncMe')?.value==='p2'?'p2':'p1')});
 document.addEventListener('change',e=>{if(e.target.id==='syncMe'&&sync){sync.me=e.target.value==='p2'?'p2':'p1';saveSyncMeta();toast('C’est noté ♡')}});
 document.addEventListener('input',e=>{const t=e.target;
@@ -4548,7 +4555,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-01.6';
+const APP_BUILD='2026-12-01.7';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
