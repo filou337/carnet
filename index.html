@@ -2195,7 +2195,7 @@ function foiMount(){
  loadBible().then(d=>{const box=$('#foiText');if(!box||+box.dataset.b!==b||+box.dataset.c!==c)return;const ch=d.b[b][c]||[],from=v1||1,to=Math.min(v2||ch.length,ch.length);box.innerHTML=ch.slice(from-1,to).map((t,j)=>`<span class="foi-v"><sup>${from+j}</sup>${esc(t)}</span>`).join(' ')}).catch(()=>{const box=$('#foiText');if(box)box.textContent='Le texte n’a pas pu se charger (hors ligne ?). Il s’affichera dès que la Bible aura été chargée une fois.'});
 }
 function renderPriere(){
- const now=new Date(),pd=prayerOfDay(now),t=pd.t,prayed=state.foi.prayed[todayKey];
+ const now=new Date(),pd=prayerOfDay(now),t=pd.t,prayed=state.foi.prayed[dateKey(now)];
  let week=0;for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(state.foi.prayed[dateKey(d)])week++}
  const day=`<section class="card foi-today"><span class="eyebrow">✦ Notre prière du jour</span><h2><span aria-hidden="true">${t.emoji}</span> ${esc(t.title)}</h2><blockquote>« ${esc(pd.v.text)} »<cite>${esc(pd.v.ref)} · Louis Segond 1910</cite></blockquote><ul class="foi-pistes">${pd.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="foi-today-foot">${prayed?`<span class="foi-prayed">✓ Nous avons prié ensemble aujourd’hui</span><button type="button" class="text-link" data-foi-prayed>Annuler</button>`:`<button type="button" class="btn" data-foi-prayed>🙏 Nous avons prié ensemble</button>`}<small>${week} jour${week>1?'s':''} de prière sur les 7 derniers</small></div></section>`;
  const all=state.foi.py.slice().sort((a,b)=>(b.ans||b.date).localeCompare(a.ans||a.date)),open=all.filter(x=>!x.ans),ans=all.filter(x=>x.ans),list=foiRt.pyFilter==='ans'?ans:open;
@@ -2221,7 +2221,7 @@ document.addEventListener('click',e=>{
  if((b=q('[data-foi-read]'))){const p=foiPath(foiRt.path),s=p&&p.s[foiRt.sess];if(!s)return;go('bible');bibleGo(s.b,s.c,s.v1||null,s.v2||null);return}
  if((b=q('[data-foi-start]'))){const bk=Number($('#foiBook')?.value);if(!Number.isInteger(bk)||bk<0||bk>65)return;const ex=state.foi.paths.find(x=>x.b===bk);if(ex){foiRt.path=ex.id;foiRt.sess=null;render();foiScrollTop();return}const id=newShortId('s');state.foi.paths.push({id,b:bk,o:Date.now()});save();foiRt.path=id;foiRt.sess=null;render();foiScrollTop();toast(`Étude de ${bibleBooks[bk][0]} ajoutée ♡`);return}
  if((b=q('[data-foi-del-path]'))){const id=b.dataset.foiDelPath,p=foiPath(id);if(!p||!confirm(`Retirer l’étude de ${p.title} et nos notes ?`))return;state.foi.paths=state.foi.paths.filter(x=>x.id!==id);for(const k of Object.keys(state.foi.done))if(k.startsWith(id+'.'))delete state.foi.done[k];for(const k of Object.keys(state.foi.notes))if(k.startsWith(id+'.'))delete state.foi.notes[k];save();render();toast('Étude retirée.');return}
- if((b=q('[data-foi-prayed]'))){const t=prayerOfDay(new Date()).t;if(state.foi.prayed[todayKey])delete state.foi.prayed[todayKey];else{state.foi.prayed[todayKey]=t.id;toast('Amen ♡ Belle prière à deux.')}save();render();return}
+ if((b=q('[data-foi-prayed]'))){const now=new Date(),k=dateKey(now),t=prayerOfDay(now).t;if(state.foi.prayed[k])delete state.foi.prayed[k];else{state.foi.prayed[k]=t.id;toast('Amen ♡ Belle prière à deux.')}save();render();return}
  if((b=q('[data-foi-pyf]'))){foiRt.pyFilter=b.dataset.foiPyf==='ans'?'ans':'open';render();return}
  if((b=q('[data-foi-ans]'))){const x=state.foi.py.find(y=>y.id===b.dataset.foiAns);if(!x)return;x.ans=x.ans?'':todayKey;save();render();toast(x.ans?'Prière exaucée 🙏 Merci Seigneur !':'Sujet remis en prière.');return}
  if((b=q('[data-foi-del]'))){const x=state.foi.py.find(y=>y.id===b.dataset.foiDel);if(!x||!confirm('Supprimer ce sujet de prière ?'))return;state.foi.py=state.foi.py.filter(y=>y!==x);save();render();return}
@@ -4555,7 +4555,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-01.7';
+const APP_BUILD='2026-12-02.2';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
