@@ -2978,7 +2978,7 @@ const validCode=c=>{const n=normCode(c);return n.length===16&&[...n].every(ch=>C
 function newCode(){const r=crypto.getRandomValues(new Uint8Array(16));return fmtCode(Array.from(r,b=>CODE_ALPHA[b&31]).join(''))}
 function loadSync(){try{const o=JSON.parse(localStorage.getItem(SYNC_KEY)||'null');if(o&&typeof o==='object'&&validCode(o.code))return {code:fmtCode(o.code),me:o.me==='p2'?'p2':'p1',device:typeof o.device==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(o.device)?o.device:id(),items:o.items&&typeof o.items==='object'?o.items:{},pending:Array.isArray(o.pending)?o.pending.filter(k=>typeof k==='string'):[],cursor:Number(o.cursor)||0,fullAt:Number(o.fullAt)||0}}catch(e){}return null}
 let sync=loadSync();
-const syncRt={loaded:false,maxS:0,partner:null,status:'off',detail:'',crypto:null,backend:null,offset:0,typing:{},pendingRender:false,renderTimer:null,flushTimer:null,flushing:false,flushAgain:false,typingSent:0,typingField:null,typingIdle:null,queue:[],queueTimer:null,seen:{},showCode:false,joinPrefill:'',busy:false,newRec:''};
+const syncRt={loaded:false,maxS:0,repush:{},partner:null,status:'off',detail:'',crypto:null,backend:null,offset:0,typing:{},pendingRender:false,renderTimer:null,flushTimer:null,flushing:false,flushAgain:false,typingSent:0,typingField:null,typingIdle:null,queue:[],queueTimer:null,seen:{},showCode:false,joinPrefill:'',busy:false,newRec:''};
 function saveSyncMeta(){if(!sync)return;try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}}
 const syncNow=()=>Date.now()+syncRt.offset;
 const syncFactory=()=>window.__ADEUX_SYNC_BACKEND__||(FIREBASE_CONFIG?firebaseBackend:null);
@@ -3269,7 +3269,16 @@ async function processRemote(){
    const cur=sync.items[o.k],mine=r.by===sync.device,text=isMergeKey(o.k);
    // Dernière version d'un texte connue des deux côtés (sert de point de départ à la fusion).
    if(text&&(mine||!cur||r.t>=cur.t)&&(!syncRt.seen[o.k]||r.t>=syncRt.seen[o.k].t))syncRt.seen[o.k]={t:r.t,h:o.h};
-   if(cur&&(cur.t>r.t||(cur.t===r.t&&(cur.h===o.h||String(cur.h)>String(o.h)))))continue;
+   if(cur&&(cur.t>r.t||(cur.t===r.t&&(cur.h===o.h||String(cur.h)>String(o.h))))){
+    // Le serveur garde une version plus ancienne que la nôtre : l'envoi de l'autre, arrivé après le nôtre, l'a écrasée.
+    // On renvoie la nôtre (fusionnée pour un texte), sinon les deux téléphones resteraient différents. Au plus 3 fois par élément.
+    if(!mine&&cur.h!==o.h&&!sync.pending.includes(o.k)&&(syncRt.repush[o.k]=(syncRt.repush[o.k]||0)+1)<=3){
+     let h=cur.h;
+     if(text&&'b' in o){h=/^pj:/.test(o.k)?mergeProjectH(o.b,cur.h,o.h):(m=>m?JSON.stringify(m):null)(mergeText(textOf(o.b),textOf(cur.h),textOf(o.h)));syncRt.seen[o.k]={t:r.t,h:o.h}}
+     sync.items[o.k]={t:cur.t+1,h};queuePush(o.k);resend=true;if(h!==cur.h)changed=true;
+    }
+    continue;
+   }
    // Deux personnes ont écrit dans le même texte : on fusionne les deux modifications.
    if(text&&!mine&&cur&&'b' in o&&cur.h!==o.h){
     const mh=/^pj:/.test(o.k)?mergeProjectH(o.b,cur.h,o.h):(m=>m?JSON.stringify(m):null)(mergeText(textOf(o.b),textOf(cur.h),textOf(o.h)));
@@ -3414,7 +3423,7 @@ async function syncStart(){
   scheduleFlush();
  }catch(e){console.warn('Synchronisation',e);setSyncStatus('error','Connexion à notre espace impossible')}
 }
-function syncStop(){flushSave();try{stopTyping();syncRt.backend&&syncRt.backend.close()}catch(e){}syncRt.backend=null;syncRt.crypto=null;syncRt.typing={};syncRt.queue=[];syncRt.seen={};syncRt.loaded=false;syncRt.maxS=0}
+function syncStop(){flushSave();try{stopTyping();syncRt.backend&&syncRt.backend.close()}catch(e){}syncRt.backend=null;syncRt.crypto=null;syncRt.typing={};syncRt.queue=[];syncRt.seen={};syncRt.repush={};syncRt.loaded=false;syncRt.maxS=0}
 async function createSpace(me){
  if(!syncFactory()){toast('La synchronisation n’est pas encore configurée.');return}
  const code=newCode();
@@ -4555,7 +4564,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-03.1';
+const APP_BUILD='2026-12-03.2';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
