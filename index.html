@@ -834,7 +834,7 @@ cite .hb-keep{vertical-align:middle;margin:-6px 0 -6px 4px;padding:5px}cite .hb-
 .hb-pop h2{font:italic 500 28px/1.2 Gambetta,Georgia,serif;margin:10px 0 12px}.hb-pop p{margin:0 0 10px;line-height:1.65}
 .hb-pop-actions{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .hb-share{max-width:560px;background:var(--white)}.hb-share .dialog-header{margin-bottom:14px}.hb-share h2{font:italic 500 26px/1.2 Gambetta,Georgia,serif;margin:6px 0 0}
-.hb-previews{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;min-height:120px;align-items:center}.hb-previews img{height:min(52vh,440px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 10px 30px rgba(69,43,29,.16);scroll-snap-align:center;flex-shrink:0;background:#f3ebdf}.hb-previews .br-status{margin:auto}
+.hb-previews{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;min-height:120px;align-items:center}.hb-previews img{height:min(52vh,440px);width:auto;aspect-ratio:9/16;border-radius:14px;box-shadow:0 10px 30px rgba(69,43,29,.16);scroll-snap-align:center;flex-shrink:0;background:#f3ebdf}.hb-previews .br-status{margin:auto}
 .hb-share-actions .hb-soft{margin:6px 0 0}.hb-share-actions .stack{margin-top:12px}
 @media(max-width:670px){.hb-grid{grid-template-columns:1fr}.hb-album{padding:26px 22px}.hb-sprig{width:90px;opacity:.22}.hb-pop .dialog-inner{padding:6px 22px 24px}}
 @media (prefers-reduced-motion:reduce){.hb-keep.pop .icon,.hb-pop-petals span{animation:none}}
@@ -1370,7 +1370,7 @@ function toast(message){const el=$('#toast');el.textContent=message;el.classList
 function pageIntro(kicker,title,sub,button=''){return `<header class="page-header"><div><span class="eyebrow">${kicker}</span><h1 class="title-display">${title}</h1><p class="lead">${sub}</p></div>${button}</header>`}
 function empty(title,msg){return `<div class="empty-state">${icons.heart}<strong>${esc(title)}</strong><div>${esc(msg)}</div></div>`}
 function updateHeader(){const titles={accueil:'Accueil',calendrier:'Notre calendrier',plans:'Nos plans',bible:'Bible',foi:'Notre foi',herbier:'Notre herbier',projets:'Demain à deux',depenses:'Nos dépenses',parametres:'Paramètres'};const h=new Date().getHours(),moi=state.settings[sync&&sync.me==='p2'?'p2':'p1']||'',nom=/^Personne [12]$/.test(moi)?'':moi.trim();$('#topKicker').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'short'}).format(today);const tt=$('#topTitle');if(page==='accueil'){if(!updateHeader.vu&&nom&&!document.body.classList.contains('auth-open')){updateHeader.vu=1;tt.classList.add('top-greet');tt.innerHTML=`${h<5?'Douce nuit':h<18?'Bonjour':'Bonsoir'}${nom?`, <em>${esc(nom)}</em>`:''}`;updateHeader.t=setTimeout(()=>{tt.classList.add('out');updateHeader.t=setTimeout(()=>{tt.textContent='';tt.classList.remove('top-greet','out')},700)},3500)}else if(!tt.classList.contains('top-greet'))tt.textContent=''}else{clearTimeout(updateHeader.t);tt.classList.remove('top-greet','out');tt.textContent=titles[page]}$('#todayLabel').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(today);$('#topAvatar1').innerHTML=avatarInner('p1');$('#topAvatar2').innerHTML=avatarInner('p2');$$('.nav button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function okPhoto(v){return typeof v==='string'&&v.length<=24000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)}function sanitizePhotos(x){x=x&&typeof x==='object'?x:{};return {p1:okPhoto(x.p1)?x.p1:'',p2:okPhoto(x.p2)?x.p2:''}}function avatarInner(n){const ph=state.photos&&state.photos[n];return ph?`<img src="${esc(ph)}" alt="">`:esc(initials(state.settings[n]))}
+function okPhoto(v){return typeof v==='string'&&v.length<=24000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)}function sanitizePhotos(x){x=x&&typeof x==='object'?x:{};return {p1:okPhoto(x.p1)?x.p1:'',p2:okPhoto(x.p2)?x.p2:''}}function avatarInner(n){const ph=state.photos&&state.photos[n];return ph?`<img src="${esc(ph)}" alt="" width="256" height="256">`:esc(initials(state.settings[n]))}
 function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('fr-FR')||'?'}
 // Heure, lieu, Google Maps et Google Agenda pour les événements.
 const timeOk=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'');
@@ -4043,7 +4043,7 @@ async function hbShareOpen(k){
   const canv=hbRenderImages(k,list),blobs=await Promise.all(canv.map(hbBlob)),base=`herbier-${hbMonthName(k).normalize('NFD').replace(/[̀-ͯ]/g,'')}-${k.slice(0,4)}`;
   const files=blobs.map((b,i)=>new File([b],`${base}${blobs.length>1?'-'+(i+1):''}.png`,{type:'image/png'}));
   blobs.forEach(b=>urls.push(URL.createObjectURL(b)));
-  d.querySelector('.hb-previews').innerHTML=urls.map((u,i)=>`<img src="${u}" alt="${esc(title)}, image ${i+1} sur ${urls.length}">`).join('');
+  d.querySelector('.hb-previews').innerHTML=urls.map((u,i)=>`<img src="${u}" width="1080" height="1920" alt="${esc(title)}, image ${i+1} sur ${urls.length}">`).join('');
   const canFiles=!!(navigator.canShare&&navigator.share&&navigator.canShare({files}));
   const act=d.querySelector('.hb-share-actions');
   act.innerHTML=`<p class="hb-soft">${files.length>1?`${files.length} images, à envoyer ensemble.`:'Une image, prête à partir.'} Idéal pour WhatsApp, en message ou en statut.</p><div class="stack">${canFiles?`<button type="button" class="btn" data-hb-go="share">Partager 🌿</button>`:''}<button type="button" class="btn ${canFiles?'ghost':''}" data-hb-go="save">Enregistrer ${files.length>1?'les images':'l’image'}</button></div>`;
@@ -4564,7 +4564,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-03.2';
+const APP_BUILD='2026-12-03.3';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
