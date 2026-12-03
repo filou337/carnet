@@ -3014,7 +3014,7 @@ async function inviteShare(btn){
 async function checkPartner(){
  if(!AUTH_ON||!account||!sync){syncRt.partner=null;return}
  try{const c=await loadCloud(),{room}=await deriveSync(sync.code),m=(await c.D.get(c.D.ref(c.db,`spaces/${room}/members`))).val()||{};
-  const v=!!(m.p1&&m.p2);if(v!==syncRt.partner){syncRt.partner=v;if(page==='accueil'||page==='parametres')render();if(v&&guideDone().host&&!guideDone().linked)guideLinked()}}
+  const v=!!(m.p1&&m.p2);if(v!==syncRt.partner){syncRt.partner=v;if(page==='accueil'||page==='parametres')render();if(v&&guideDone().host&&!guideDone().linked)guideLinkedLater()}}
  catch(e){}
 }
 setInterval(()=>{if(syncRt.partner===false&&!document.hidden)checkPartner()},60000);
@@ -3135,6 +3135,14 @@ function guideMaybe(){
 function guideLinked(name){
  if(guideDone().linked)return;guideMark('host');
  setTimeout(()=>{if(page!=='accueil')go('accueil');setTimeout(()=>guideStart('linked',name||guidePartnerName()),450)},600);
+}
+// Côté invitant, la moitié arrive à un moment quelconque : on attend qu'il soit sur l'accueil, sans fenêtre ouverte ni saisie en cours.
+let gdLinkedWait=null;
+function guideLinkedLater(){
+ if(gdLinkedWait||guideDone().linked)return;
+ gdLinkedWait=setInterval(()=>{const a=document.activeElement;
+  if(document.hidden||page!=='accueil'||gd.el||document.querySelector('dialog[open]')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
+  clearInterval(gdLinkedWait);gdLinkedWait=null;guideLinked()},1500);
 }
 function guideReplay(){guideStart(sync&&syncRt.partner!==false?'linked':'host',guidePartnerName())}
 function guideCard(){return AUTH_ON?`<section class="card settings-box"><h3>Le petit guide ♡</h3><p>Revoir, pas à pas, comment relier nos deux téléphones et où se retrouver dans l’appli.</p><button class="btn secondary" data-action="guide-replay">Revoir le guide</button></section>`:''}
@@ -4575,7 +4583,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-03.4';
+const APP_BUILD='2026-12-03.5';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
