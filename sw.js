@@ -1,12 +1,12 @@
 // « à deux. » : service worker (fonctionnement hors ligne)
-// - la page : réseau d'abord (toujours la dernière version), sinon la copie en cache ;
+// - la page : la copie en cache tout de suite, la dernière version récupérée en arrière-plan ;
 // - les bibliothèques versionnées (Firebase, QR code) : cache d'abord, elles ne changent jamais ;
 // - la Bible (gros fichier qui ne change pas) : gardée dans son propre cache, conservé entre les versions ;
 // - les rappels (notifications sans serveur) : la page prépare la liste, le service worker la relit
 //   quand Android le réveille (Periodic Background Sync) et affiche ceux qui sont arrivés ;
 // - la vérification « nouvelle version ? » (?maj=…) : toujours le réseau, jamais le cache ;
 // - tout le reste (base Firebase, connexion…) passe sans être touché.
-const VERSION = 'adeux-v14';
+const VERSION = 'adeux-v15';
 const BIBLE_CACHE = 'adeux-bible-lsg-1910';
 const NOTIF_CACHE = 'adeux-notif';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'fonts/gambetta-400.woff2', 'fonts/gambetta-400-italic.woff2', 'fonts/gambetta-500.woff2', 'fonts/gambetta-600.woff2', 'fonts/satoshi-400.woff2', 'fonts/satoshi-500.woff2', 'fonts/satoshi-700.woff2'];
@@ -27,16 +27,16 @@ self.addEventListener('fetch', e => {
   const scopePath = new URL(self.registration.scope).pathname;
   const isApp = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
   if (url.origin === location.origin && url.searchParams.has('maj')) return;
+  // La page : la copie gardée s'affiche tout de suite (même avec un réseau faible), et la dernière version
+  // est récupérée en arrière-plan pour la prochaine ouverture. La bannière « nouvelle version » prévient,
+  // et son bouton demande d'abord la copie fraîche (message adeuxRefresh) avant de recharger.
   if (req.mode === 'navigate' && url.origin === location.origin && isApp) {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
-      try {
-        const res = await fetch(req, { cache: 'no-cache' });
-        if (res.ok) cache.put('./', res.clone());
-        return res;
-      } catch (err) {
-        return (await cache.match('./')) || Response.error();
-      }
+      const net = refreshApp(cache, req);
+      const hit = await cache.match('./');
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      try { return await net; } catch (err) { return Response.error(); }
     })());
     return;
   }
@@ -79,6 +79,18 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
   }
+});
+
+async function refreshApp(cache, req) {
+  const res = await fetch(req || './', { cache: 'no-cache' });
+  if (res.ok) await cache.put('./', res.clone());
+  return res;
+}
+// Bouton « Mettre à jour » : la page attend que la copie fraîche soit en cache, puis recharge.
+self.addEventListener('message', e => {
+  if (!e.data || !e.data.adeuxRefresh || !e.ports || !e.ports[0]) return;
+  const port = e.ports[0];
+  e.waitUntil(caches.open(VERSION).then(c => refreshApp(c)).then(r => port.postMessage({ ok: r.ok }), () => port.postMessage({ ok: false })));
 });
 
 // ─── Rappels, appli fermée ───

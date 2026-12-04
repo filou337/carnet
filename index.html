@@ -815,7 +815,9 @@ cite .hb-keep{vertical-align:middle;margin:-6px 0 -6px 4px;padding:5px}cite .hb-
 .hb-sort{display:flex;align-items:center;gap:12px;margin:28px 0 6px;flex-wrap:wrap}.hb-sort>span{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}.hb-sort .filters{margin:0}
 .hb-group{margin-top:26px}.hb-group h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:500 21px Gambetta,Georgia,serif;color:var(--hb)}.hb-group h3 small{font:700 11px Satoshi,ui-sans-serif,system-ui,sans-serif;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:100px;padding:2px 8px}
 .hb-page>.hb-grid{margin-top:18px}.hb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.hb-card{padding:16px 20px 16px;display:flex;flex-direction:column;position:relative;overflow:hidden}.hb-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--hb);opacity:.75}
+.hb-card{padding:16px 20px 16px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* Cartes hors écran : le navigateur ne les met en page qu’en approchant (herbier de centaines de versets). */
+.hb-grid>.hb-card{content-visibility:auto;contain-intrinsic-size:auto 230px}.hb-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--hb);opacity:.75}
 .hb-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hb-theme{display:inline-flex;align-items:center;gap:5px;border-radius:100px;padding:3px 4px 3px 10px;background:var(--brand-pale);background:color-mix(in srgb,var(--hb) 13%,transparent);color:var(--hb);font-size:12px;cursor:pointer}
 .hb-theme select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:700 10.5px/1.4 Satoshi,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 18px 3px 0;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 8px) 55%,calc(100% - 4px) 55%;background-size:4px 4px;background-repeat:no-repeat}
@@ -3928,7 +3930,7 @@ function hbMessage(list,k){
  const who=p1&&p2?`Cueillis à deux : ${p1} par ${whoName('p1')}, ${p2} par ${whoName('p2')}.`:`Cueillis par ${whoName(p1?'p1':'p2')}.`;
  return {open,theme:top?HB_THEME_MSG[top[0].k]:'',who};
 }
-const hbShort=ms=>ms?new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(new Date(ms)):'';
+const HB_SHORT=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}),hbShort=ms=>ms?HB_SHORT.format(new Date(ms)):'';
 function hbCardHtml(x){
  const h=hbTheme(x.th),p=parseBibleRef(hbCleanRef(x.r).split(/[,;]/)[0]);
  const ref=x.r?(p?`<button type="button" class="quote-ref" data-action="hb-open" data-id="${esc(x.id)}" title="Lire ce passage dans la Bible">${esc(x.r)}</button>`:`<span class="hb-ref">${esc(x.r)}</span>`):'';
@@ -4583,7 +4585,7 @@ setInterval(()=>{if(state.finance.entries.some(r=>r.hide)&&!document.querySelect
 
 /* ─── Mise à jour : si une nouvelle version a été publiée pendant que l’appli était ouverte, on le dit joyeusement.
    À CHAQUE PUBLICATION : changer APP_BUILD (ex. '2026-11-12.1'), sinon personne n’est prévenu. ─── */
-const APP_BUILD='2026-12-04.1';
+const APP_BUILD='2026-12-04.2';
 const majRt={last:0,later:null,busy:false};
 const MAJ_MSGS=[['🎁','Psst… du nouveau dans notre espace !','Une nouvelle version de « à deux. » vient d’arriver, avec quelques petites attentions glissées dedans. Un clic et c’est tout beau, tout neuf ♡'],['✨','Une mise à jour toute fraîche !','Notre espace à deux s’est fait beau pendant que nous avions le dos tourné. On recharge pour en profiter ?'],['🎉','Ta-da ! Une nouvelle version est là','Quelques nouveautés nous attendent. Ça ne prend qu’une seconde, et rien de ce que nous avons écrit ne se perd.']];
 async function majCheck(force){
@@ -4602,8 +4604,13 @@ function majShow(build){
  el.innerHTML=`<span class="maj-emoji" aria-hidden="true">${emo}</span><div><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="stack"><button type="button" class="btn" data-maj="go">Mettre à jour ✨</button><button type="button" class="btn ghost" data-maj="later">Plus tard</button></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
 }
+// Avant de recharger : le service worker récupère la copie fraîche (sinon il servirait l’ancienne), 8 s au plus.
+function majFresh(){const sw=navigator.serviceWorker;if(!sw)return Promise.resolve();
+ const ask=sw.controller?new Promise(res=>{const ch=new MessageChannel();ch.port1.onmessage=()=>res();sw.controller.postMessage({adeuxRefresh:1},[ch.port2])}):Promise.resolve();
+ const upd=sw.getRegistration?sw.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve();
+ return Promise.race([Promise.all([ask,upd]),new Promise(res=>setTimeout(res,8000))])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-maj]');if(!b)return;const el=document.getElementById('majBanner');
- if(b.dataset.maj==='go'){b.disabled=true;b.textContent='On y va… ♡';(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}
+ if(b.dataset.maj==='go'){b.disabled=true;b.textContent='On y va… ♡';majFresh().finally(()=>location.reload())}
  else{majRt.later=el&&el.dataset.build;if(el){el.classList.remove('show');setTimeout(()=>el.remove(),450)}toast('D’accord, on vous le rappellera plus tard ♡')}});
 setTimeout(()=>majCheck(true),15000);setInterval(()=>majCheck(),30*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)majCheck()});
